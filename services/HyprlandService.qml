@@ -1,0 +1,115 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+
+import qs.services
+
+Singleton {
+    id: root
+
+    readonly property list<HyprlandToplevel> toplevels: Hyprland.toplevels?.values ?? []
+    property var _focusHistory: ({})
+
+    Connections {
+        target: Hyprland
+        function onActiveToplevelChanged() {
+            const t = Hyprland.activeToplevel;
+            if (!t || !t.workspace)
+                return;
+
+            const key = t.workspace.name;
+            const prev = root._focusHistory[key] || [];
+
+            const updatedHistory = [t, ...prev.filter(w => w !== t)];
+            const newHistory = Object.assign({}, root._focusHistory);
+
+            newHistory[key] = updatedHistory;
+            root._focusHistory = newHistory;
+        }
+    }
+
+    function init() {
+        Logger.info("Services", "Hyprland initialized");
+    }
+
+    function getTopLevelByStr(str: string): HyprlandToplevel {
+        const cleaned = str.toLowerCase().trim();
+
+        for (let i = 0; i < toplevels.length; i++) {
+            const w = toplevels[i];
+            const wEntry = App.getTopLevelEntry(w);
+
+            const id = wEntry.id.toLowerCase().trim();
+            const name = wEntry.name.toLowerCase().trim();
+            const sClass = wEntry.startupClass.toLowerCase().trim();
+
+            if ((cleaned.includes(name) && name !== "") || (cleaned.includes(id) && id !== "") || (cleaned.includes(sClass) && sClass !== "")) {
+                return w;
+            }
+        }
+
+        return null;
+    }
+
+    function getActiveScreenName(): string {
+        return Hyprland.focusedMonitor?.name ?? "";
+    }
+
+    function focusByStr(str: string): void {
+        Hyprland.refreshToplevels();
+        Qt.callLater(() => {
+            let window = getTopLevelByStr(str);
+            if (window)
+                window.wayland.activate();
+        });
+    }
+
+    function focusWindowByAddress(address: string): void {
+        Hyprland.dispatch(`hl.dsp.focus({ window = "address:0x${address}" })`);
+    }
+
+    function nextWorkspace(): void {
+        Hyprland.dispatch(`hl.dsp.focus({ workspace = "e+1" })`);
+    }
+
+    function previousWorkspace(): void {
+        Hyprland.dispatch(`hl.dsp.focus({ workspace = "e-1" })`);
+    }
+
+    function exit(): void {
+        Hyprland.dispatch("hl.dsp.exit()");
+    }
+
+    function workspacesForMonitor(screen: ShellScreen): list<HyprlandWorkspace> {
+        if (!screen)
+            return [];
+        return Hyprland.workspaces.values.filter(ws => ws.monitor?.name === screen.name);
+    }
+
+    function monitorForScreen(screen: ShellScreen): HyprlandMonitor {
+        return screen ? (Hyprland.monitorFor(screen) ?? null) : null;
+    }
+
+    function activeWindowForWorkspace(workspace: HyprlandWorkspace): HyprlandToplevel {
+        if (!workspace)
+            return null;
+
+        const history = _focusHistory[workspace.name] || [];
+        const alive = toplevels;
+
+        for (let i = 0; i < history.length; i++) {
+            let w = history[i];
+            if (alive.includes(w) && w.workspace === workspace) {
+                return w;
+            }
+        }
+
+        return alive.find(w => w.workspace === workspace) ?? null;
+    }
+
+    function activeWindowForMonitor(screen: ShellScreen): HyprlandToplevel {
+        const monitor = monitorForScreen(screen);
+        return monitor ? activeWindowForWorkspace(monitor.activeWorkspace) : null;
+    }
+}
