@@ -16,7 +16,7 @@ BarWidget {
         id: mouseArea
     }
 
-    STextIcon {
+    TextIcon {
         id: icon
         text: "bluetooth"
     }

@@ -12,10 +12,10 @@ Singleton {
     property bool ready: sink?.ready ?? false
     property real volume: sink?.audio?.volume ?? 0
 
-    readonly property list<var> appOutputs: Pipewire.nodes.values.filter(n => n.isStream && n.isSink && n.audio)
-    readonly property list<var> appInputs: Pipewire.nodes.values.filter(n => n.isStream && !n.isSink && n.audio)
-    readonly property list<var> inputs: Pipewire.nodes.values.filter(n => !n.isStream && !n.isSink && n.audio)
-    readonly property list<var> outputs: Pipewire.nodes.values.filter(n => !n.isStream && n.isSink && n.audio)
+    readonly property list<var> appOutputs: Pipewire?.nodes?.values.filter(n => n.isStream && n.isSink && n.audio) ?? null
+    readonly property list<var> appInputs: Pipewire?.nodes?.values.filter(n => n.isStream && !n.isSink && n.audio) ?? null
+    readonly property list<var> inputs: Pipewire?.nodes?.values.filter(n => !n.isStream && !n.isSink && n.audio) ?? null
+    readonly property list<var> outputs: Pipewire?.nodes?.values.filter(n => !n.isStream && n.isSink && n.audio) ?? null
 
     PwObjectTracker {
         objects: [root.sink, root.source]

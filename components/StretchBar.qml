@@ -1,5 +1,7 @@
 pragma ComponentBehavior: Bound
+
 import QtQuick
+
 import qs.animations
 
 Rectangle {
@@ -13,7 +15,7 @@ Rectangle {
     property real leftEdge: 0
     property real rightEdge: 0
 
-    function moveTo(l, r) {
+    function moveTo(l: real, r: real): void {
         movingRight = (l + r) > (leftEdge + rightEdge);
         leftEdge = l;
         rightEdge = r;

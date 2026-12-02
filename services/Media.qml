@@ -15,7 +15,7 @@ Singleton {
     property bool seeking: false
     property bool isPlaying: currentPlayer !== null
 
-    function resolveTarget(target) {
+    function resolveTarget(target) : MprisPlayer {
         return target === null ? currentPlayer : target;
     }
 

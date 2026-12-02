@@ -67,7 +67,7 @@ Rectangle {
         Loader {
             active: root.icon !== ""
             visible: active
-            sourceComponent: STextIcon {
+            sourceComponent: TextIcon {
                 size: root.iconSize
                 text: root.icon
                 color: root.textColor

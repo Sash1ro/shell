@@ -221,7 +221,7 @@ BarWidget {
                     radius: 7
                     color: Colors.primary
 
-                    STextIcon {
+                    TextIcon {
                         anchors.centerIn: parent
                         text: "add"
                         size: 10

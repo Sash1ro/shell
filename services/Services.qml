@@ -13,6 +13,7 @@ Singleton {
         try {
             Logger.info("Services", "Loading services");
             GlobalState.ready = true; //qmllint disable missing-property
+            Session.init();
             Network.init();
             Cache.init();
             Ipc.init();

@@ -9,12 +9,10 @@ Item {
 
     property color rippleColor: Colors.on_surface_variant
     property real rippleAlpha: 0.16
-    property real radius: parent ? (parent.radius ?? 0) : 0
+    property real radius: parent ? (parent.radius ?? 0) : 0 //qmllint disable missing-property
     property bool centered: false
     property int inDuration: 280
     property int outDuration: 200
-
-    anchors.fill: parent
 
     readonly property bool isCircle: Math.abs(width - height) < 1 && radius >= (width / 2) - 0.5
 
@@ -31,6 +29,8 @@ Item {
         rippleIn.stop();
         rippleOut.start();
     }
+
+    anchors.fill: parent
 
     Item {
         id: rippleLayer

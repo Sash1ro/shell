@@ -9,9 +9,6 @@ import qs.config
 
 BarWidget {
     id: root
-    visible: !noMedia
-    implicitHeight: Math.ceil(rlayout.implicitHeight + Utils.s(5))
-    implicitWidth: Math.ceil(rlayout.implicitWidth)
 
     readonly property MprisPlayer current: Media.currentPlayer ?? null
     readonly property bool noMedia: current === null
@@ -29,6 +26,10 @@ BarWidget {
         shownArtist = artist;
         shownArt = art;
     }
+
+    visible: !noMedia
+    implicitHeight: Math.ceil(rlayout.implicitHeight + Utils.s(5))
+    implicitWidth: Math.ceil(rlayout.implicitWidth)
 
     Component.onCompleted: {
         sync();
@@ -59,7 +60,7 @@ BarWidget {
 
         LoadedImage {
             fill: false
-            Layout.preferredHeight: Utils.s(22)
+            Layout.preferredHeight: Utils.s(Tokens.iconSize.big) //qmllint disable missing-property
             rounded: true
             radius: Utils.s(4)
             imgSource: root.shownArt
@@ -69,15 +70,14 @@ BarWidget {
         }
 
         SText {
-            Layout.maximumWidth: Utils.s(200)
+            Layout.maximumWidth: Utils.s(Tokens.maxTextSize)
             text: root.shownSong !== "" ? root.shownSong : "Unknown"
             color: Colors.on_surface
             elide: Text.ElideRight
-            opacity: 1
         }
 
         SText {
-            Layout.maximumWidth: Utils.s(160)
+            Layout.maximumWidth: Utils.s(Tokens.maxAltTextSize)
             text: root.shownArtist
             alt: true
             elide: Text.ElideRight

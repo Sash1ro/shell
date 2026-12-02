@@ -16,7 +16,7 @@ Variants {
         id: scope
         required property ShellScreen modelData
 
-        SWindow {
+        ShellSurface {
             id: barWindow
             name: `bar-${screen.name}`
             screen: scope.modelData

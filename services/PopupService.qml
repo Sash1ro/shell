@@ -22,8 +22,17 @@ Singleton {
         shown();
     }
 
+    function showOrigin(id: string, screen: ShellScreen): void {
+        current = id;
+        anchor = null;
+        screenName = screen?.name ?? "";
+        open = true;
+        shown();
+    }
+
     function close(): void {
         open = false;
+        current = "";
     }
 
     function toggle(id: string, item: Item, screen: ShellScreen): void {
@@ -31,6 +40,13 @@ Singleton {
             close();
         else
             show(id, item, screen);
+    }
+
+    function toggleOrigin(id: string, screen: ShellScreen): void {
+        if (open && current === id && screenName === (screen?.name ?? ""))
+            close();
+        else
+            showOrigin(id, screen);
     }
 
     function requestClose(): void {

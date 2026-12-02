@@ -1,4 +1,3 @@
-// Time.qml
 pragma Singleton
 
 import Quickshell
@@ -10,7 +9,7 @@ Singleton {
 
     readonly property date clockDate: clock.date
     readonly property string all: Utils.dateToString(clockDate, "ddd dd MMM hh:mm")
-    readonly property string date: Utils.dateToString(clockDate, "ddd dd MMM ")
+    readonly property string date: Utils.dateToString(clockDate, "ddd dd MMM")
     readonly property string fullDate: Utils.dateToString(clockDate, "ddd, dd MMM yy")
     readonly property string time: Utils.dateToString(clockDate, "hh:mm")
     readonly property string fullTime: Utils.dateToString(clockDate, "hh:mm:ss")

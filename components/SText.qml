@@ -17,7 +17,7 @@ Text {
 
     verticalAlignment: Text.AlignVCenter
 
-    color: alt ? Qt.alpha(Colors.on_surface_variant, 0.7) : Colors.on_background
+    color: alt ? Qt.alpha(Colors.on_surface_variant, Tokens.altOpacity) : Colors.on_background
 
     linkColor: Colors.primary
     renderType: Text.NativeRendering

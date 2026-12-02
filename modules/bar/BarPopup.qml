@@ -13,7 +13,7 @@ import qs.components
 
 import "./popups"
 
-SWindow {
+ShellSurface {
     id: win
 
     required property ShellScreen targetScreen
@@ -28,7 +28,7 @@ SWindow {
     property int moveDuration: 300
     property real popDelay: 0.35
 
-    property int unloadDelay: 30000
+    property bool grabReady: false
 
     screen: targetScreen
     name: "popups"
@@ -46,6 +46,7 @@ SWindow {
     WlrLayershell.keyboardFocus: present ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     visible: true
+    focusable: true
 
     Item {
         id: maskItem
@@ -61,6 +62,7 @@ SWindow {
 
     readonly property var slots: ({
             music: musicSlot,
+            lyrics: lyricsSlot,
             calendar: calSlot
         })
 
@@ -83,15 +85,42 @@ SWindow {
 
     function reposition(): void {
         const a = PopupService.anchor;
-        if (!a || !present)
+        if (!a && !present)
             return;
+        if (!a) {
+            targetX = (screen.width / 2) - (targetW / 2);
+            targetY = (screen.height / 2) - (targetH / 2);
+            return;
+        }
         const p = a.mapToItem(null, 0, 0);
         const cx = barOrigin.x + p.x + a.width / 2;
         targetX = Math.max(edgeMargin, Math.min(screen.width - targetW - edgeMargin, cx - targetW / 2));
         targetY = bar.position === "bottom" ? screen.height - (bar.barHeight + gap) - targetH : bar.barHeight + gap; //qmllint disable missing-property
     }
 
-    onPresentChanged: reposition()
+    onPresentChanged: {
+        reposition();
+        if (present) {
+            Qt.callLater(() => win.activeSlot?.forceActiveFocus());
+            grabDelay.restart();
+        } else {
+            grabDelay.stop();
+            grabReady = false;
+        }
+    }
+
+    Timer {
+        id: grabDelay
+        interval: 30
+        repeat: false
+        onTriggered: {
+            if (win.present) {
+                win.grabReady = true;
+                win.activeSlot?.forceActiveFocus();
+            }
+        }
+    }
+
     onTargetWChanged: reposition()
     onTargetHChanged: reposition()
 
@@ -105,7 +134,7 @@ SWindow {
     HyprlandFocusGrab {
         id: grab
         windows: [win, win.bar]
-        active: win.present
+        active: win.grabReady
         onCleared: PopupService.requestClose()
     }
 
@@ -183,12 +212,9 @@ SWindow {
         }
     }
 
-    focusable: true
-
     Rectangle {
         id: card
         readonly property bool moving: win.present && opacity > 0.5
-        focus: true
 
         x: win.targetX
         y: win.targetY
@@ -207,13 +233,28 @@ SWindow {
         Slot {
             id: musicSlot
             slotId: "music"
-            sourceComponent: Media {}
+            sourceComponent: MediaP {
+                isCurrent: musicSlot.isCurrent
+                targetScreen: win.targetScreen
+            }
         }
 
         Slot {
             id: calSlot
             slotId: "calendar"
-            sourceComponent: CalendarP {}
+            sourceComponent: CalendarP {
+                isCurrent: calSlot.isCurrent
+                targetScreen: win.targetScreen
+            }
+        }
+
+        Slot {
+            id: lyricsSlot
+            slotId: "lyrics"
+            sourceComponent: LyricsP {
+                isCurrent: lyricsSlot.isCurrent
+                targetScreen: win.targetScreen
+            }
         }
 
         Behavior on opacity {
@@ -255,6 +296,7 @@ SWindow {
         y: win.padding
 
         active: true
+        focus: isCurrent
         visible: isCurrent
         asynchronous: false
         transformOrigin: Item.Center
@@ -263,6 +305,8 @@ SWindow {
             pop.stop();
             if (!isCurrent)
                 return;
+            if (win.present)
+                Qt.callLater(() => slot.forceActiveFocus());
             if (card.moving) {
                 opacity = 0;
                 scale = 0.8;

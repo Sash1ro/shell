@@ -51,7 +51,11 @@ Singleton {
         return m + ":" + (sec < 10 ? "0" + sec : sec);
     }
 
-    function dateToString(date: date, string: string): string {
-        return Qt.formatDateTime(date, string);
+    function secToMs(s: double): double {
+        return s * 1000;
+    }
+
+    function dateToString(d: date, format: string): string {
+        return d.toLocaleString(Qt.locale(), format);
     }
 }

@@ -169,7 +169,7 @@ Item {
                         anchors.margins: 10
                         spacing: 8
 
-                        STextIcon {
+                        TextIcon {
                             id: lockIcon
                             Layout.alignment: Qt.AlignCenter
                             text: root.context.unlocking ? "lock_open" : "lock"
@@ -227,7 +227,7 @@ Item {
                             }
                         }
 
-                        STextIcon {
+                        TextIcon {
                             Layout.alignment: Qt.AlignCenter
                             text: box.echoMode === TextInput.Password ? "visibility" : "visibility_off"
 

@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+
 import qs.services
 
 Singleton {
@@ -42,11 +43,11 @@ Singleton {
         id: themeswitcher
         running: false
         command: ["sh", "-c", Quickshell.shellDir + "/scripts/theme.sh " + Cache.theme.engine] //qmllint disable missing-property
-        stdout: StdioCollector {
+        stdout: SplitParser {
             onRead: line => line.trim() !== "" ? Logger.info(root.cat, line.trim()) : null
         }
-        stderr: StdioCollector {
-            onStreamFinished: () => text.trim() !== "" ? Logger.error(root.cat, text.trim()) : null
+        stderr: SplitParser {
+            onRead: line => line.trim() !== "" ? Logger.error(root.cat, line.trim()) : null
         }
     }
 

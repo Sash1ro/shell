@@ -10,7 +10,7 @@ import qs.animations
 Rectangle {
     id: root
 
-    property real iconSize: Utils.s(Tokens.iconSize.huge)
+    property real iconSize: Utils.s(Tokens.iconSize.huge) //qmllint disable missing-property
     property string icon: ""
     property color rippleColor: Colors.on_surface_variant
     property real pressedRatio: 0.94

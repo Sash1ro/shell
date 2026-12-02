@@ -4,18 +4,37 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 import qs.services
+import qs.config
+import qs.animations
 
-Rectangle {
+Item {
     id: root
-    width: 280
-    height: 300
-    color: "transparent"
+    implicitWidth: Utils.s(280)
+    implicitHeight: Utils.s(300)
 
     property int displayMonth: new Date().getMonth()
     property int displayYear: new Date().getFullYear()
     property date selectedDate: new Date()
-
     property date today: new Date()
+
+    readonly property bool selectedInView: selectedDate.getMonth() === displayMonth && selectedDate.getFullYear() === displayYear
+
+    function syncIndicator(cell: Item): void {
+        const p = cell.mapToItem(gridHolder, 0, 0);
+        const l = p.x;
+        const t = p.y;
+        const r = p.x + cell.width;
+        const b = p.y + cell.height;
+
+        if (!_indicatorPlaced) {
+            _indicatorPlaced = true;
+            indicator.snapTo(l, t, r, b);
+        } else {
+            indicator.moveTo(l, t, r, b);
+        }
+    }
+
+    property bool _indicatorPlaced: false
 
     ColumnLayout {
         anchors.fill: parent
@@ -24,50 +43,64 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
 
-            STextIcon {
-                text: "chevron_backward"
-                color: Colors.on_surface_variant
-                font.bold: true
-                SMArea {
-                    anchors.fill: parent
-                    onClicked: {
-                        if (root.displayMonth === 0) {
-                            root.displayMonth = 11;
-                            root.displayYear -= 1;
-                        } else {
-                            root.displayMonth -= 1;
-                        }
+            IconButton {
+                icon: "chevron_backward"
+                onLeftClicked: {
+                    if (root.displayMonth === 0) {
+                        root.displayMonth = 11;
+                        root.displayYear -= 1;
+                    } else {
+                        root.displayMonth -= 1;
                     }
                 }
             }
 
-            SText {
+            Item {
                 Layout.fillWidth: true
-                horizontalAlignment: Text.AlignHCenter
-                text: Qt.locale().standaloneMonthName(root.displayMonth) + " " + root.displayYear
+            }
 
-                SMArea {
-                    anchors.fill: parent
-                    onClicked: {
-                        root.displayMonth = root.today.getMonth();
-                        root.displayYear = root.today.getFullYear();
+            Row {
+                spacing: Utils.s(Tokens.spacing.small) //qmllint disable missing-property
+                SText {
+                    horizontalAlignment: Text.AlignHCenter
+                    text: Qt.locale().standaloneMonthName(root.displayMonth).toLocaleUpperCase()
+                    color: Colors.primary
+
+                    SMArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            root.displayMonth = root.today.getMonth();
+                            root.displayYear = root.today.getFullYear();
+                        }
+                    }
+                }
+
+                SText {
+                    horizontalAlignment: Text.AlignHCenter
+                    text: root.displayYear
+
+                    SMArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            root.displayMonth = root.today.getMonth();
+                            root.displayYear = root.today.getFullYear();
+                        }
                     }
                 }
             }
 
-            STextIcon {
-                text: "chevron_forward"
-                color: Colors.on_surface_variant
-                font.bold: true
-                SMArea {
-                    anchors.fill: parent
-                    onClicked: {
-                        if (root.displayMonth === 11) {
-                            root.displayMonth = 0;
-                            root.displayYear += 1;
-                        } else {
-                            root.displayMonth += 1;
-                        }
+            Item {
+                Layout.fillWidth: true
+            }
+
+            IconButton {
+                icon: "chevron_forward"
+                onLeftClicked: {
+                    if (root.displayMonth === 11) {
+                        root.displayMonth = 0;
+                        root.displayYear += 1;
+                    } else {
+                        root.displayMonth += 1;
                     }
                 }
             }
@@ -81,46 +114,69 @@ Rectangle {
             delegate: SText {
                 required property var model
                 text: model.shortName
-                color: Colors.primary
-                font.pixelSize: 12
-                font.bold: true
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
+                color: Colors.on_surface_variant
             }
         }
 
-        MonthGrid {
-            id: grid
-            month: root.displayMonth
-            year: root.displayYear
-            locale: Qt.locale()
+        Item {
+            id: gridHolder
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            delegate: Rectangle {
-                id: wrapper
-                required property var model
+            StretchBar2D {
+                id: indicator
+                color: Colors.primary
+                opacity: root.selectedInView ? 1 : 0
 
-                readonly property bool isToday: model.date.toDateString() === new Date().toDateString()
-                readonly property bool isSelected: model.date.toDateString() === root.selectedDate.toDateString()
-                readonly property bool isCurrentMonth: model.month === grid.month
-
-                implicitHeight: 34
-                radius: 5
-                color: isSelected ? Colors.primary : isToday ? Colors.surface_container_highest : "transparent"
-
-                SText {
-                    id: day
-                    anchors.centerIn: parent
-                    text: wrapper.model.day
-                    font.pixelSize: 14
-                    color: wrapper.isSelected ? Colors.on_primary : !wrapper.isCurrentMonth ? Qt.darker(Colors.on_surface_variant) : wrapper.isToday ? Colors.primary : Colors.on_surface
+                Behavior on opacity {
+                    Fade {
+                        duration: Motion.outMs
+                    }
                 }
+            }
 
-                SMArea {
-                    anchors.fill: parent
-                    enabled: wrapper.model.month === grid.month
-                    onClicked: root.selectedDate = wrapper.model.date
+            MonthGrid {
+                id: grid
+                anchors.fill: parent
+                month: root.displayMonth
+                year: root.displayYear
+                locale: Qt.locale()
+
+                delegate: Item {
+                    id: wrapper
+                    required property var model
+
+                    readonly property bool isToday: model.date.toDateString() === new Date().toDateString()
+                    readonly property bool isCurrentMonth: model.month === grid.month
+                    readonly property bool isSelected: isCurrentMonth && model.date.toDateString() === root.selectedDate.toDateString()
+
+                    onIsSelectedChanged: if (isSelected)
+                        root.syncIndicator(wrapper)
+                    onXChanged: if (isSelected)
+                        root.syncIndicator(wrapper)
+                    onYChanged: if (isSelected)
+                        root.syncIndicator(wrapper)
+                    onWidthChanged: if (isSelected)
+                        root.syncIndicator(wrapper)
+                    onHeightChanged: if (isSelected)
+                        root.syncIndicator(wrapper)
+                    Component.onCompleted: if (isSelected)
+                        root.syncIndicator(wrapper)
+
+                    SText {
+                        id: day
+                        anchors.centerIn: parent
+                        text: wrapper.model.day
+                        font.weight: wrapper.isToday && !wrapper.isSelected ? 500 : 450
+                        color: wrapper.isSelected ? Colors.on_primary : !wrapper.isCurrentMonth ? Qt.darker(Colors.on_surface_variant) : wrapper.isToday ? Colors.primary : Colors.on_surface_variant
+                    }
+
+                    SMArea {
+                        enabled: wrapper.isCurrentMonth
+                        onClicked: root.selectedDate = wrapper.model.date
+                    }
                 }
             }
         }

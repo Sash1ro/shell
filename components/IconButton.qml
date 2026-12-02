@@ -2,14 +2,13 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.config
-import qs.components
 import qs.animations
 import qs.services
 
 Rectangle {
     id: root
 
-    property real iconSize: Tokens.iconSize.big
+    property real iconSize: Tokens.iconSize.big //qmllint disable missing-property
     property bool fill: false
     property string icon: "ads_click"
     property real pressedRatio: 0.94
@@ -32,7 +31,7 @@ Rectangle {
         rippleColor: root.rippleColor
     }
 
-    STextIcon {
+    TextIcon {
         id: iconItem
         anchors.centerIn: parent
         fill: root.fill ? 1 : 0

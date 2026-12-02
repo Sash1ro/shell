@@ -5,6 +5,10 @@ import QtQuick
 import Quickshell
 
 Singleton {
+    readonly property real altOpacity: 0.7
+    readonly property real maxTextSize: 200
+    readonly property real maxAltTextSize: 160
+
     readonly property QtObject fontSize: QtObject {
         readonly property real verySmall: 9
         readonly property real small: 11

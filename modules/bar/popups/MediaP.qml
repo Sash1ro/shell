@@ -9,25 +9,20 @@ import qs.config
 import qs.services
 import qs.components
 
-Item {
+PopupContent {
     id: root
 
-    readonly property int innerPopupWidth: Utils.s(250)
-    readonly property int innerPopupHeight: Utils.s(400)
-
     implicitWidth: Math.ceil(layout.implicitWidth)
-    implicitHeight: Math.ceil(layout.implicitHeight)
+    implicitHeight: Math.ceil(layout.implicitHeight + indic.height)
 
     SwipeView {
         id: layout
 
         clip: true
-        spacing: Utils.s(10)
+        spacing: Utils.s(Tokens.spacing.normal) //qmllint disable missing-property
         anchors.fill: parent
-
-        implicitWidth: root.innerPopupWidth
-        implicitHeight: root.innerPopupHeight
-
+        implicitWidth: Utils.s(250)
+        implicitHeight: currentItem ? currentItem.implicitHeight : 0
         currentIndex: getCurrentIndex()
 
         function getCurrentIndex(): int {
@@ -41,23 +36,30 @@ Item {
             delegate: Item {
                 id: player
                 required property MprisPlayer modelData
+                required property int index
                 readonly property DesktopEntry app: App.getEntry(modelData.desktopEntry)
                 readonly property string icon: Quickshell.iconPath(app?.icon ?? "", "application-x-executable")
-                property real pos: 0
 
                 property real currentPos: modelData.position
 
                 readonly property real displayPosition: songSlider.pressed ? songSlider.value * modelData.length : currentPos
+                readonly property bool shouldBeLoaded: player.visible && root.isCurrent && PopupService.open
+                readonly property bool shouldBeShown: player.modelData.playbackState === MprisPlaybackState.Playing && !songSlider.pressed && player.shouldBeLoaded
+                readonly property bool isCurrentPage: layout.currentIndex === index
+
+                implicitWidth: layout.implicitWidth
+                implicitHeight: baseLayout.implicitHeight
 
                 Timer {
                     interval: 500
                     repeat: true
-                    running: player.modelData.playbackState === MprisPlaybackState.Playing && !songSlider.pressed && player.visible
+                    running: player.shouldBeShown
                     onTriggered: player.currentPos = player.modelData.position
                 }
 
                 Connections {
                     target: player.modelData
+                    enabled: player.shouldBeShown
                     function onPositionChanged() {
                         if (!songSlider.pressed) {
                             player.currentPos = player.modelData.position;
@@ -70,16 +72,19 @@ Item {
 
                 ColumnLayout {
                     id: baseLayout
-                    anchors.fill: parent
-                    spacing: Utils.s(Tokens.spacing.normal)
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    spacing: Utils.s(Tokens.spacing.normal) //qmllint disable missing-property
 
                     LoadedImage {
                         fill: false
+                        load: player.isCurrentPage && player.shouldBeLoaded
                         Layout.preferredHeight: width
                         Layout.fillWidth: true
                         rounded: true
                         fallbackIcon: "equalizer"
-                        radius: Utils.s(Tokens.radius.small)
+                        radius: Utils.s(Tokens.radius.small) //qmllint disable missing-property
                         imgSource: player.modelData.trackArtUrl
                     }
 
@@ -105,7 +110,8 @@ Item {
                         IconImageButton {
                             icon: player.icon
                             Layout.alignment: Qt.AlignRight
-                            iconSize: Utils.s(Tokens.iconSize.big)
+                            visible: player.isCurrentPage && player.shouldBeLoaded
+                            iconSize: Utils.s(Tokens.iconSize.big) //qmllint disable missing-property
                             onLeftClicked: Media.focus(player.modelData)
                         }
                     }
@@ -138,7 +144,7 @@ Item {
                                 Layout.alignment: Qt.AlignLeft
                                 Layout.fillWidth: true
                                 visible: text !== ""
-                                size: Tokens.fontSize.small
+                                size: Tokens.fontSize.small //qmllint disable missing-property
                                 text: Utils.formatTime(player.displayPosition)
                             }
 
@@ -146,7 +152,7 @@ Item {
                                 alt: true
                                 Layout.alignment: Qt.AlignRight
                                 visible: text !== ""
-                                size: Tokens.fontSize.small
+                                size: Tokens.fontSize.small //qmllint disable missing-property
                                 text: Utils.formatTime(player.modelData.length)
                             }
                         }
@@ -170,19 +176,20 @@ Item {
 
                                 IconButton {
                                     icon: "queue_music"
+                                    onLeftClicked: PopupService.toggleOrigin("lyrics", root.targetScreen)
                                 }
                             }
                         }
 
                         Row {
                             Layout.alignment: Qt.AlignVCenter
-                            spacing: Utils.s(Tokens.spacing.verySmall)
+                            spacing: Utils.s(Tokens.spacing.verySmall) //qmllint disable missing-property
 
                             IconButton {
                                 icon: "skip_previous"
                                 enabled: player.modelData.canGoPrevious
                                 opacity: enabled ? 1 : 0.35
-                                iconSize: Tokens.iconSize.xl
+                                iconSize: Tokens.iconSize.xl //qmllint disable missing-property
                                 onLeftClicked: Media.previous(player.modelData)
                             }
 
@@ -190,7 +197,7 @@ Item {
                                 icon: Media.getPlayIcon(player.modelData)
                                 enabled: player.modelData.canTogglePlaying
                                 fill: true
-                                iconSize: Tokens.iconSize.xl
+                                iconSize: Tokens.iconSize.xl //qmllint disable missing-property
                                 onLeftClicked: Media.playPause(player.modelData)
                             }
 
@@ -198,7 +205,7 @@ Item {
                                 icon: "skip_next"
                                 enabled: player.modelData.canGoNext
                                 opacity: enabled ? 1 : 0.35
-                                iconSize: Tokens.iconSize.xl
+                                iconSize: Tokens.iconSize.xl //qmllint disable missing-property
                                 onLeftClicked: Media.next(player.modelData)
                             }
                         }
@@ -232,5 +239,14 @@ Item {
                 }
             }
         }
+    }
+
+    SPageIndicator {
+        id: indic
+        current: layout.currentIndex
+        length: layout.count
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        onClicked: i => layout.currentIndex = i
     }
 }

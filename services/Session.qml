@@ -8,6 +8,93 @@ import qs.services
 Singleton {
     id: root
 
+    property var _resolveFileCallback: null
+    property var _rejectFileCallback: null
+
+    property var _resolveIconCallback: null
+    property var _rejectIconCallback: null
+    property string osIconPath: ""
+
+    function openFilePicker(title = null): var {
+        const cmd = title ? [...filePicker.command, "--title", title] : filePicker.command;
+        return new Promise((resolve, reject) => {
+            root._resolveFileCallback = resolve;
+            root._rejectFileCallback = reject;
+            filePicker.exec(cmd);
+        });
+    }
+
+    function getDistroIcon(): var {
+        return new Promise((resolve, reject) => {
+            root._resolveIconCallback = resolve;
+            root._rejectIconCallback = reject;
+
+            iconProc.exec(iconProc.command);
+        });
+    }
+
+    function init(): void {
+        getDistroIcon().then(path => {
+            osIconPath = path;
+        }).catch(e => {
+            Logger.error("Session", `Failed to get os icon : ${e}`);
+        });
+        Logger.info("Services", "Session initialized");
+    }
+
+    Process {
+        id: iconProc
+
+        command: ["python3", Quickshell.shellPath("scripts/distro-icon.py")]
+        running: false
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const path = this.text.trim();
+
+                if (path !== "") {
+                    root._resolveIconCallback?.(path);
+                    root._resolveIconCallback = null;
+                    root._rejectIconCallback = null;
+                }
+            }
+        }
+
+        stderr: SplitParser {
+            onRead: line => {
+                Logger.info("Session", line.trim());
+            }
+        }
+
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0) {
+                root._rejectIconCallback?.("Distro icon process failed: " + exitCode);
+                root._resolveIconCallback = null;
+                root._rejectIconCallback = null;
+            }
+        }
+    }
+
+    Process {
+        id: filePicker
+        command: ["zenity", "--file-selection"]
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const file = this.text.trim();
+                if (root._resolveFileCallback && file && file !== "") {
+                    root._resolveFileCallback(file);
+                    root._resolveFileCallback = null;
+                } else {
+                    const e = "File not selected";
+                    root._rejectFileCallback(e);
+                    console.warn(e);
+                    root._rejectFileCallback = null;
+                }
+            }
+        }
+    }
+
     function logout(): void {
         console.log("Logging out...");
         HyprlandService.exit();
@@ -36,37 +123,5 @@ Singleton {
     function hibernate(): void {
         console.log("Hibernating...");
         Quickshell.execDetached(["loginctl", "hibernate"]);
-    }
-
-    property var _resolveFileCallback: null
-    property var _rejectFileCallback: null
-
-    function openFilePicker(title = null): var {
-        const cmd = title ? [...filePicker.command, "--title", title] : filePicker.command;
-        return new Promise((resolve, reject) => {
-            root._resolveFileCallback = resolve;
-            root._rejectFileCallback = reject;
-            filePicker.exec(cmd);
-        });
-    }
-
-    Process {
-        id: filePicker
-        command: ["zenity", "--file-selection"]
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const file = this.text.trim();
-                if (root._resolveFileCallback && file && file !== "") {
-                    root._resolveFileCallback(file);
-                    root._resolveFileCallback = null;
-                } else {
-                    const e = "File not selected";
-                    root._rejectFileCallback(e);
-                    console.warn(e);
-                    root._rejectFileCallback = null;
-                }
-            }
-        }
     }
 }
