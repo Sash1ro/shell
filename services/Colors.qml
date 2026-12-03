@@ -100,7 +100,7 @@ Singleton {
     function update(colors: var) {
         try {
             root.jsonData = JSON.parse(colors);
-            Ui.themeChanged();
+            Ui.updateTheme();
         } catch (e) {
             console.warn("Failed to load colors : ", e);
         }

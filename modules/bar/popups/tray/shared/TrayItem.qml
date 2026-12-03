@@ -1,0 +1,63 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell.Services.SystemTray
+import qs.components
+import qs.services
+import qs.animations
+
+Item {
+    id: trayItem
+    required property SystemTrayItem modelData
+    readonly property string trayId: modelData.id ?? modelData.title
+    readonly property bool dragging: dragHandler.active
+
+    property url dragImage
+    property bool shown: false
+
+    implicitHeight: Utils.s(20)
+    implicitWidth: Utils.s(20)
+    scale: shown ? 1 : 0
+    opacity: dragHandler.active ? 0.4 : (shown ? 1 : 0)
+
+    Component.onCompleted: shown = true
+
+    Behavior on scale {
+        Pop {}
+    }
+
+    Behavior on opacity {
+        Fade {}
+    }
+
+    Drag.dragType: Drag.Automatic
+    Drag.active: dragHandler.active
+    Drag.supportedActions: Qt.MoveAction
+    Drag.imageSource: trayItem.dragImage
+    Drag.hotSpot: Qt.point(width / 2, height / 2)
+    Drag.mimeData: ({
+            "application/x-tray-item": trayItem.trayId
+        })
+
+    Image {
+        id: icon
+        anchors.fill: parent
+        source: trayItem.modelData.icon
+        sourceSize: Qt.size(width, height)
+
+        onStatusChanged: {
+            if (status === Image.Ready)
+                icon.grabToImage(result => trayItem.dragImage = result.url, Qt.size(width, height));
+        }
+    }
+
+    DragHandler {
+        id: dragHandler
+        target: null
+    }
+
+    SMArea {
+        onLeftClicked: trayItem.modelData.activate()
+        onMiddleClicked: trayItem.modelData.secondaryActivate()
+    }
+}

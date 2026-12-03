@@ -33,7 +33,7 @@ Singleton {
         target: "wallpaper"
 
         function set(path: string): void {
-            Ui.wallChanged(path);
+            Ui.setWall(path);
         }
     }
 }

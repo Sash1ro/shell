@@ -1,8 +1,7 @@
-pragma Singleton
-
-import Quickshell
 import QtQuick
+import Quickshell
 import qs.services
+pragma Singleton
 
 Singleton {
     id: root
@@ -22,6 +21,8 @@ Singleton {
 
     SystemClock {
         id: clock
+
         precision: SystemClock.Seconds
     }
+
 }

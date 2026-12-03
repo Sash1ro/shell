@@ -42,6 +42,10 @@ Singleton {
             show(id, item, screen);
     }
 
+    function isOpen(id: string): bool {
+        return (open && current === id);
+    }
+
     function toggleOrigin(id: string, screen: ShellScreen): void {
         if (open && current === id && screenName === (screen?.name ?? ""))
             close();

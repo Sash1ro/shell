@@ -38,7 +38,7 @@ Singleton {
         readonly property real small: 14
         readonly property real medium: 16
         readonly property real normal: 18
-        readonly property real semiBig: 20
+        readonly property real semiBig: 22
         readonly property real big: 24
         readonly property real huge: 28
         readonly property real xl: 32

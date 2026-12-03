@@ -1,61 +1,56 @@
-pragma Singleton
-
 import QtQuick
 import Quickshell
 import qs.services
+pragma Singleton
 
 Singleton {
-    function s(v: double): double {
+    function s(v: double) : double {
         return Scaling.s(v); //qmllint disable missing-property
     }
 
-    function getCenterCoord(item: Item): point {
+    function getCenterCoord(item: Item) : point {
         return item.mapToItem(null, item.width / 2, item.height / 2);
     }
 
-    function numberToKanji(input): string {
+    function numberToKanji(input) : string {
         const num = typeof input === "string" ? Number(input) : input;
-
         if (!Number.isInteger(num) || num < 1 || num > 100)
             return null;
 
         const ones = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
         const tens = ["", "十", "二十", "三十", "四十", "五十", "六十", "七十", "八十", "九十"];
-
         if (num === 100)
             return "百";
 
         const ten = Math.floor(num / 10);
         const one = num % 10;
-
         return tens[ten] + ones[one];
     }
 
-    function formatTimeMs(us: double): string {
-        const s = Math.floor(us / 1000000);
+    function formatTimeMs(us: double) : string {
+        const s = Math.floor(us / 1e+06);
         const m = Math.floor(s / 60);
         const sec = s % 60;
         return m + ":" + (sec < 10 ? "0" + sec : sec);
     }
 
-    function formatTime(s: double): string {
+    function formatTime(s: double) : string {
         const total = Math.floor(s);
         const h = Math.floor(total / 3600);
         const m = Math.floor((total % 3600) / 60);
         const sec = total % 60;
-
-        if (h > 0) {
+        if (h > 0)
             return (h < 10 ? "0" + h : h) + ":" + (m < 10 ? "0" + m : m) + ":" + (sec < 10 ? "0" + sec : sec);
-        }
 
         return m + ":" + (sec < 10 ? "0" + sec : sec);
     }
 
-    function secToMs(s: double): double {
+    function secToMs(s: double) : double {
         return s * 1000;
     }
 
-    function dateToString(d: date, format: string): string {
+    function dateToString(d: date, format: string) : string {
         return d.toLocaleString(Qt.locale(), format);
     }
+
 }

@@ -114,6 +114,10 @@ Variants {
                 id: rightRow
                 Row {
                     spacing: Utils.s(Tokens.spacing.small) //qmllint disable missing-property
+                    Tray {
+                        bar: barWindow
+                        targetScreen: barWindow.screen //qmllint disable missing-type
+                    }
                     Connectivity {
                         bar: barWindow
                         targetScreen: barWindow.screen //qmllint disable missing-type

@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.services
 import qs.components
+import qs.config
 
 BarWidget {
     id: root
@@ -12,12 +13,9 @@ BarWidget {
     implicitHeight: Math.ceil(icon.implicitHeight)
     implicitWidth: Math.ceil(icon.implicitWidth)
 
-    SMArea {
-        id: mouseArea
-    }
-
-    TextIcon {
+    IconButton {
         id: icon
-        text: "bluetooth"
+        icon: "bluetooth"
+        iconSize: Tokens.iconSize.semiBig
     }
 }

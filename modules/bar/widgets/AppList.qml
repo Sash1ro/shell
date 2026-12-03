@@ -30,7 +30,7 @@ BarWidget {
         const appId = t.wayland ? String(t.wayland.appId ?? "") : "";
         if (appId === "")
             return "";
-        const entry = App.getTopLevelEntry(t);
+        const entry = Apps.getTopLevelEntry(t);
         const id = entry?.id ? String(entry.id) : appId;
         const key = id.toLowerCase();
         return root.keyAliases[key] ?? key;
@@ -150,7 +150,7 @@ BarWidget {
                 readonly property int count: windows.length
                 readonly property int activeIndex: windows.indexOf(root.activeToplevel)
                 readonly property bool isActive: activeIndex >= 0
-                readonly property var entry: count > 0 ? App.getTopLevelEntry(windows[0]) : null
+                readonly property var entry: count > 0 ? Apps.getTopLevelEntry(windows[0]) : null
 
                 readonly property string iconName: {
                     if (entry?.icon)

@@ -38,7 +38,7 @@ Singleton {
 
         for (let i = 0; i < toplevels.length; i++) {
             const w = toplevels[i];
-            const wEntry = App.getTopLevelEntry(w);
+            const wEntry = Apps.getTopLevelEntry(w);
 
             const id = wEntry.id.toLowerCase().trim();
             const name = wEntry.name.toLowerCase().trim();

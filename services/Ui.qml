@@ -12,7 +12,6 @@ Singleton {
     readonly property string cat: "UI"
 
     signal themeChanged
-    signal wallChanged(string path)
 
     function init(): void {
         updateHyprBorder();
@@ -26,7 +25,7 @@ Singleton {
     Process {
         id: matugen
         running: false
-        command: ["matugen", "image", Cache.theme.wallpaper.path, "--prefer", "lightness", "-m", Cache.theme.mode, "--source-color-index", "0"] //qmllint disable missing-property
+        command: ["matugen", "image", Cache.theme.wallpaper, "-m", Cache.theme.mode, "--source-color-index", "0"] //qmllint disable missing-property
         onStarted: Logger.info(root.cat, "Updating Matugen Colors")
         stderr: StdioCollector {
             onStreamFinished: () => text.trim() !== "" ? Logger.error(root.cat, "Matugen error:", text.trim()) : null
@@ -66,8 +65,8 @@ Singleton {
         }
     }
 
-    onWallChanged: path => {
-        Cache.theme.wallpaper.path = path; //qmllint disable missing-property
+    function setWall(path: string): void {
+        Cache.theme.wallpaper = path; //qmllint disable missing-property
         Cache.save().then(() => {
             if (Cache.theme.engine === "matugen") { //qmllint disable missing-property
                 matugen.exec(matugen.command);
@@ -75,7 +74,7 @@ Singleton {
         });
     }
 
-    onThemeChanged: {
+    function updateTheme() {
         hyprborder.exec(hyprborder.command);
         themeswitcher.exec(themeswitcher.command);
     }

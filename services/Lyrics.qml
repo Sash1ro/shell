@@ -28,10 +28,10 @@ Singleton {
         return s.split(/\s*(?:,|&|;|\bfeat\.?|\bft\.?|\bx\b)\s*/i)[0].trim();
     }
 
-    function fetch(player: MprisPlayer) {
-        const title = cleanTitle(player.trackTitle ?? "");
-        const artist = cleanArtist(player.trackArtist ?? "");
-        const duration = Math.round(player.length);
+    function fetch(songTitle, songArtist, songDuration) {
+        const title = cleanTitle(songTitle ?? "");
+        const artist = cleanArtist(songArtist ?? "");
+        const duration = songDuration;
         const key = title + "|" + artist;
 
         if (title === "") {

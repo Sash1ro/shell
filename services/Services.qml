@@ -21,7 +21,6 @@ Singleton {
             Ui.init();
             Colors.init();
             HyprlandService.init();
-            App.init();
             SysInfo.init();
             Media.init();
             Cava.init();

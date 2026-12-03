@@ -25,10 +25,11 @@ BarWidget {
         id: area
         spacing: Utils.s(Tokens.spacing.verySmall) //qmllint disable missing-property
 
-        TextIcon {
+        IconButton {
             id: icon
             anchors.verticalCenter: parent.verticalCenter
-            text: Audio.getVolumeIcon()
+            iconSize: Tokens.iconSize.semiBig
+            icon: Audio.getVolumeIcon()
         }
 
         SText {

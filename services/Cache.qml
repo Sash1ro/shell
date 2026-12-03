@@ -59,34 +59,40 @@ Singleton {
             root.updateFail(error);
         }
 
-        JsonAdapter { //qmllint disable unresolved-type
+        JsonAdapter {
             id: json
 
-            property JsonObject theme: JsonObject {
-                property string mode: "dark"
-                property string engine: "matugen"
-                property JsonObject wallpaper: JsonObject {
-                    property string path: "/home/sash1ro/.config/hyprlab/wallpapers/Bg001.jpg"
-                }
-                property real rounding: 16
-                property bool transparency: true
-                property real alpha: 0.75
-                property bool blur: true
+            property int version: 1
+
+            property JsonObject user: JsonObject {
+                property string avatar: ""
             }
+
             property JsonObject display: JsonObject {
-                property string font: "Rubik"
-                property string iconFont: "Material Symbols Rounded"
                 property real scale: 1
-                property JsonObject user: JsonObject {
-                    property string avatar: ""
+                property JsonObject font: JsonObject {
+                    property string text: "Rubik"
+                    property string icons: "Material Symbols Rounded"
                 }
             }
+
+            property JsonObject theme: JsonObject {
+                property string engine: "matugen"
+                property string mode: "dark"
+                property real rounding: 17
+                property string wallpaper: ""
+                property JsonObject surface: JsonObject {
+                    property bool transparency: true
+                    property real alpha: 0.75
+                    property bool blur: true
+                }
+            }
+
             property JsonObject bar: JsonObject {
-                property real height: 39
-                property bool autohide: false
+                property real height: 38
                 property real margins: 0
-                property int wrapper: 0
-                property real concaveCornerRadius: 30
+                property bool autohide: false
+                property real cornerRadius: 30
                 property list<string> pinnedTray: []
             }
         }

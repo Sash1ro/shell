@@ -1,32 +1,35 @@
 {
     "bar": {
         "autohide": false,
-        "concaveCornerRadius": 30,
+        "cornerRadius": 30,
         "height": 38,
         "margins": 0,
         "pinnedTray": [
             "chrome_status_icon_1Discord",
-            "discord_status_icon_1Discord"
-        ],
-        "wrapper": 0
+            "discord_status_icon_1Discord",
+            "Cider_status_icon_1"
+        ]
     },
     "display": {
-        "font": "Rubik",
-        "iconFont": "Material Symbols Rounded",
-        "scale": 1,
-        "user": {
-            "avatar": "/home/sash1ro/Téléchargements/51246.jpg"
-        }
+        "font": {
+            "icons": "Material Symbols Rounded",
+            "text": "Rubik"
+        },
+        "scale": 1
     },
     "theme": {
-        "alpha": 0.75,
-        "blur": true,
         "engine": "matugen",
         "mode": "dark",
         "rounding": 17,
-        "transparency": true,
-        "wallpaper": {
-            "path": "/home/sash1ro/.config/hyprlab/wallpapers/advanture.png"
-        }
-    }
+        "surface": {
+            "alpha": 0.75,
+            "blur": true,
+            "transparency": true
+        },
+        "wallpaper": "/home/sash1ro/.config/hyprlab/wallpapers/Bg046.JPG"
+    },
+    "user": {
+        "avatar": ""
+    },
+    "version": 1
 }

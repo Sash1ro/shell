@@ -8,14 +8,13 @@ Singleton {
     id: root
 
     property MprisPlayer currentPlayer: null
-    property real currentPlayerPosition: 0
     property var currentPlayerIndex: null
     property string preferredPlayer: ""
     property var bannedPlayers: []
     property bool seeking: false
     property bool isPlaying: currentPlayer !== null
 
-    function resolveTarget(target) : MprisPlayer {
+    function resolveTarget(target): MprisPlayer {
         return target === null ? currentPlayer : target;
     }
 
@@ -174,7 +173,6 @@ Singleton {
     function next(target = null) {
         target = resolveTarget(target);
         if (target && target.canGoNext) {
-            currentPlayerPosition = 0;
             target.next();
         }
     }
@@ -182,16 +180,14 @@ Singleton {
     function previous(target = null) {
         target = resolveTarget(target);
         if (target && target.canGoPrevious) {
-            currentPlayerPosition = 0;
             target.previous();
         }
     }
 
     function seek(value, target = null) {
-        Media.seeking = false;
+        this.seeking = false;
         target = resolveTarget(target);
         if (target && target.canSeek) {
-            currentPlayerPosition = value;
             target.position = value;
         }
     }

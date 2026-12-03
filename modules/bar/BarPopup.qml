@@ -12,6 +12,8 @@ import qs.animations
 import qs.components
 
 import "./popups"
+import "./popups/media"
+import "./popups/tray"
 
 ShellSurface {
     id: win
@@ -63,7 +65,8 @@ ShellSurface {
     readonly property var slots: ({
             music: musicSlot,
             lyrics: lyricsSlot,
-            calendar: calSlot
+            calendar: calSlot,
+            tray: traySlot
         })
 
     readonly property var activeSlot: slots[PopupService.current] ?? null
@@ -231,15 +234,6 @@ ShellSurface {
         transformOrigin: Item.Top
 
         Slot {
-            id: musicSlot
-            slotId: "music"
-            sourceComponent: MediaP {
-                isCurrent: musicSlot.isCurrent
-                targetScreen: win.targetScreen
-            }
-        }
-
-        Slot {
             id: calSlot
             slotId: "calendar"
             sourceComponent: CalendarP {
@@ -249,9 +243,27 @@ ShellSurface {
         }
 
         Slot {
+            id: musicSlot
+            slotId: "music"
+            sourceComponent: MiniPlayer {
+                isCurrent: musicSlot.isCurrent
+                targetScreen: win.targetScreen
+            }
+        }
+
+        Slot {
+            id: traySlot
+            slotId: "tray"
+            sourceComponent: TrayGrid {
+                isCurrent: traySlot.isCurrent
+                targetScreen: win.targetScreen
+            }
+        }
+
+        Slot {
             id: lyricsSlot
             slotId: "lyrics"
-            sourceComponent: LyricsP {
+            sourceComponent: LyricsPlayer {
                 isCurrent: lyricsSlot.isCurrent
                 targetScreen: win.targetScreen
             }

@@ -44,7 +44,8 @@ BarWidget {
     }
 
     SMArea {
-        onLeftClicked: PopupService.toggle("music", root, root.targetScreen)
+        onLeftClicked: if (!root.noMedia)
+            PopupService.toggle("music", root, root.targetScreen)
     }
 
     RowLayout {
@@ -64,14 +65,14 @@ BarWidget {
             rounded: true
             radius: Utils.s(4)
             imgSource: root.shownArt
-            fallbackIcon: "equalizer"
+            fallbackIcon: root.noMedia ? "music_note" : "equalizer"
             showBg: false
             iconSize: Tokens.iconSize.big //qmllint disable missing-property
         }
 
         SText {
             Layout.maximumWidth: Utils.s(Tokens.maxTextSize)
-            text: root.shownSong !== "" ? root.shownSong : "Unknown"
+            text: root.shownSong !== "" ? root.shownSong : root.noMedia ? "No media" : "Unknown"
             color: Colors.on_surface
             elide: Text.ElideRight
         }

@@ -1,8 +1,7 @@
 import QtQuick
 import QtQuick.Controls
-
-import qs.services
 import qs.config
+import qs.services
 
 TextField {
     id: root
@@ -10,12 +9,10 @@ TextField {
     property color borderColor: Colors.primary
     property color bgColor: Colors.bg
     property int fontSize: Tokens.fontSize.medium //qmllint disable missing-property
-
     property bool transparent: false
 
     padding: 8
     leftPadding: 10
-
     placeholderTextColor: Colors.on_surface_variant
     color: Colors.on_surface
     selectionColor: Colors.primary
@@ -44,5 +41,7 @@ TextField {
             width: root.transparent ? 0 : 1
             color: root.borderColor
         }
+
     }
+
 }

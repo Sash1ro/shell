@@ -19,7 +19,7 @@ BarWidget {
 
     readonly property HyprlandWorkspace activeWs: HyprlandService.workspacesForMonitor(targetScreen).find(w => w.active) ?? null
     readonly property HyprlandToplevel activeToplevel: HyprlandService.activeWindowForWorkspace(activeWs)
-    readonly property DesktopEntry app: App.getTopLevelEntry(activeToplevel)
+    readonly property DesktopEntry app: Apps.getTopLevelEntry(activeToplevel)
     readonly property string icon: Quickshell.iconPath(app?.icon || activeToplevel, "application-x-executable")
 
     readonly property int outMs: 70
@@ -106,7 +106,7 @@ BarWidget {
 
             anchors.verticalCenter: parent.verticalCenter
             size: Config.fontSize.medium //qmllint disable missing-property
-            opacity: 1 
+            opacity: 1
 
             transform: Translate {
                 id: drift
