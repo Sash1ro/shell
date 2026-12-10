@@ -1,7 +1,9 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import Quickshell.Services.SystemTray
+
 import qs.components
 import qs.services
 import qs.animations
@@ -9,6 +11,7 @@ import qs.animations
 Item {
     id: trayItem
     required property SystemTrayItem modelData
+    required property ShellScreen targetScreen
     readonly property string trayId: modelData.id ?? modelData.title
     readonly property bool dragging: dragHandler.active
 
@@ -43,12 +46,8 @@ Item {
         id: icon
         anchors.fill: parent
         source: trayItem.modelData.icon
-        sourceSize: Qt.size(width, height)
 
-        onStatusChanged: {
-            if (status === Image.Ready)
-                icon.grabToImage(result => trayItem.dragImage = result.url, Qt.size(width, height));
-        }
+        onSourceChanged: trayItem.dragImage = ""
     }
 
     DragHandler {
@@ -57,7 +56,28 @@ Item {
     }
 
     SMArea {
-        onLeftClicked: trayItem.modelData.activate()
+        onContainsMouseChanged: {
+            if (containsMouse && trayItem.shown && trayItem.dragImage.toString() === "" && icon.status === Image.Ready && icon.width > 0 && icon.height > 0) {
+                icon.grabToImage(result => {
+                    if (trayItem)
+                        trayItem.dragImage = result.url;
+                }, Qt.size(icon.width, icon.height));
+            }
+        }
+        onLeftClicked: trayItem.modelData.onlyMenu ? trayItem.openMenu() : trayItem.modelData.activate()
         onMiddleClicked: trayItem.modelData.secondaryActivate()
+        onRightClicked: trayItem.openMenu()
+    }
+
+    property bool insidePopup: false
+
+    function openMenu(): void {
+        if (!modelData.hasMenu)
+            return;
+
+        const anchorItem = insidePopup ? PopupService.anchor : trayItem;
+        PopupService.toggle("trayMenu", anchorItem, targetScreen, {
+            item: modelData
+        });
     }
 }

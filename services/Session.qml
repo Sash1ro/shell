@@ -33,13 +33,26 @@ Singleton {
         });
     }
 
-    function init(): void {
+    function initIcon(): void {
         getDistroIcon().then(path => {
             osIconPath = path;
         }).catch(e => {
-            Logger.error("Session", `Failed to get os icon : ${e}`);
+            Logger.error("Session", `Failed to get os icon`, e);
         });
-        Logger.info("Services", "Session initialized");
+    }
+
+    function initShell(): void {
+        try {
+            Logger.info("Session", "Initialisation of the shell");
+            root.initIcon();
+            Media.init();
+            Ipc.init();
+            GlobalState.ready = true; //qmllint disable missing-property
+            Ui.init();
+            Logger.success("Session", "Shell ready !");
+        } catch (error) {
+            Logger.error("Session", error);
+        }
     }
 
     Process {

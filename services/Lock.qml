@@ -11,19 +11,15 @@ import qs.services
 Singleton {
     id: root
 
-    function init() {
-        Logger.info("Services", "Lock initialized");
-    }
-
     property bool locked: false
     property ShellScreen screen: null
 
     function lock() {
-        lock.locked = true;
+        lockO.locked = true;
     }
 
     WlSessionLock {
-        id: lock
+        id: lockO
         locked: false
 
         WlSessionLockSurface {
@@ -36,7 +32,7 @@ Singleton {
                 anchors.fill: parent
                 context: lockContext //qmllint disable incompatible-type
                 targetScreen: lockSurface.screen
-                lockStatus: lock.locked
+                lockStatus: lockO.locked
             }
         }
     }
@@ -44,7 +40,7 @@ Singleton {
     Context {
         id: lockContext
         onUnlocked: {
-            lock.locked = false;
+            lockO.locked = false;
         }
     }
 }

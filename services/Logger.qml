@@ -20,23 +20,39 @@ Singleton {
         return `\x1b[1m${text}\x1b[0m`;
     }
 
-    function formatLog(cat: string, message: string): string {
+    function stringify(arg: var): string {
+        if (arg === undefined || arg === null)
+            return `${arg}`;
+        if (arg instanceof Error)
+            return `${arg}`;
+        if (typeof arg === "object") {
+            try {
+                return JSON.stringify(arg);
+            } catch (e) {
+                return `${arg}`;
+            }
+        }
+        return `${arg}`;
+    }
+
+    function formatLog(cat: string, args: var): string {
+        const message = args.map(a => stringify(a)).join(" ");
         return `[${bold(cat)} - ${Time.fullTime}] => ${message}`; //qmllint disable missing-property
     }
 
-    function error(cat: string, message: string): void {
-        console.error(formatLog(red(cat), message));
+    function error(cat: string, ...args): void {
+        console.error(formatLog(red(cat), args));
     }
 
-    function info(cat: string, message: string): void {
-        console.info(formatLog(blue(cat), message));
+    function info(cat: string, ...args): void {
+        console.info(formatLog(blue(cat), args));
     }
 
-    function success(cat: string, message: string): void {
-        console.info(formatLog(green(cat), message));
+    function success(cat: string, ...args): void {
+        console.info(formatLog(green(cat), args));
     }
 
-    function warn(cat: string, message: string): void {
-        console.warn(formatLog(yellow(cat), message));
+    function warn(cat: string, ...args): void {
+        console.warn(formatLog(yellow(cat), args));
     }
 }

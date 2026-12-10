@@ -20,7 +20,6 @@ Singleton {
 
     function init(): void {
         updateCurrent();
-        Logger.info("Services", "Media initialized");
     }
 
     function updateCurrent() {

@@ -1,7 +1,7 @@
+pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-pragma Singleton
 
 Singleton {
     id: root
@@ -28,7 +28,7 @@ Singleton {
     // Disk — array of {mount, total_gb, used_gb, free_gb, used_percent}
     property var disks: []
     // Root partition shorthand
-    readonly property var rootDisk: disks.find((d) => {
+    readonly property var rootDisk: disks.find(d => {
         return d.mount === "/";
     }) ?? null
     // Network
@@ -51,10 +51,6 @@ Singleton {
     property int gpuVramPercent: 0
     readonly property string netDownStr: _fmtKbps(netDownKbps)
     readonly property string netUpStr: _fmtKbps(netUpKbps)
-
-    function init() {
-        Logger.info("Services", "Sysinfo initialized");
-    }
 
     function _fmtKbps(kbps) {
         if (kbps < 1)
@@ -81,9 +77,9 @@ Singleton {
         }
 
         stdout: SplitParser {
-            onRead: (line) => {
+            onRead: line => {
                 if (!line.trim())
-                    return ;
+                    return;
 
                 try {
                     const d = JSON.parse(line);
@@ -145,7 +141,5 @@ Singleton {
                 }
             }
         }
-
     }
-
 }

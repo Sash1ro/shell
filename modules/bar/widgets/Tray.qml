@@ -46,7 +46,7 @@ BarWidget {
 
             delegate: TrayItem {
                 id: trayItem
-
+                targetScreen: root.targetScreen
                 onDraggingChanged: PopupService.show("tray", root, root.targetScreen)
             }
         }

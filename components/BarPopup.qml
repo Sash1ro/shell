@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
@@ -11,25 +10,25 @@ import qs.config
 import qs.animations
 import qs.components
 
-import "./popups"
-import "./popups/media"
-import "./popups/tray"
+import qs.modules.bar.popups.tray
+import qs.modules.bar.popups.media
+import qs.modules.bar.popups
 
 ShellSurface {
     id: win
 
     required property ShellScreen targetScreen
     required property PanelWindow bar
-
     readonly property bool present: PopupService.open && PopupService.screenName === targetScreen.name
 
-    property real gap: 8
-    property real edgeMargin: 8
+    property bool showBorder: false
+    property bool showShadow: true
+    property real gap: Utils.s(8)
+    property real edgeMargin: Utils.s(8)
     property real padding: Utils.s(10)
     property point barOrigin: Qt.point(0, 0)
     property int moveDuration: 300
     property real popDelay: 0.35
-
     property bool grabReady: false
 
     screen: targetScreen
@@ -66,7 +65,8 @@ ShellSurface {
             music: musicSlot,
             lyrics: lyricsSlot,
             calendar: calSlot,
-            tray: traySlot
+            tray: traySlot,
+            trayMenu: trayMenuSlot
         })
 
     readonly property var activeSlot: slots[PopupService.current] ?? null
@@ -97,8 +97,8 @@ ShellSurface {
         }
         const p = a.mapToItem(null, 0, 0);
         const cx = barOrigin.x + p.x + a.width / 2;
-        targetX = Math.max(edgeMargin, Math.min(screen.width - targetW - edgeMargin, cx - targetW / 2));
-        targetY = bar.position === "bottom" ? screen.height - (bar.barHeight + gap) - targetH : bar.barHeight + gap; //qmllint disable missing-property
+        targetX = Math.round(Math.max(edgeMargin, Math.min(screen.width - targetW - edgeMargin, cx - targetW / 2)));
+        targetY = Math.round(bar.position === "bottom" ? screen.height - (bar.barHeight + gap) - targetH : bar.barHeight + gap); //qmllint disable missing-property
     }
 
     onPresentChanged: {
@@ -141,78 +141,16 @@ ShellSurface {
         onCleared: PopupService.requestClose()
     }
 
-    Item {
+    ShadowBox {
         id: shadowBox
-
-        readonly property real ext: 56
-
+        visible: win.showShadow
+        radius: card.radius
         x: card.x
         y: card.y
         width: card.width
         height: card.height
         opacity: card.opacity
         scale: card.scale
-        transformOrigin: Item.Top
-
-        Item {
-            id: shadowSrc
-            anchors.fill: parent
-            anchors.margins: -shadowBox.ext
-            visible: false
-            layer.enabled: true
-
-            Rectangle {
-                anchors.fill: parent
-                anchors.margins: shadowBox.ext
-                radius: card.radius
-                color: Colors.shadow
-            }
-        }
-
-        MultiEffect {
-            id: shadowFx
-            anchors.fill: parent
-            anchors.margins: -shadowBox.ext
-            source: shadowSrc
-            visible: false
-            layer.enabled: true
-            autoPaddingEnabled: false
-
-            shadowEnabled: true
-            shadowColor: Colors.shadow
-            shadowOpacity: 0.45
-            shadowBlur: 1.0
-            blurMax: 40
-            shadowVerticalOffset: 6
-            shadowHorizontalOffset: 0
-        }
-
-        Item {
-            id: holeSrc
-            anchors.fill: parent
-            anchors.margins: -shadowBox.ext
-            visible: false
-            layer.enabled: true
-
-            Rectangle {
-                anchors.fill: parent
-                anchors.margins: shadowBox.ext
-                radius: card.radius
-            }
-        }
-
-        MultiEffect {
-            anchors.fill: parent
-            anchors.margins: -shadowBox.ext
-            source: shadowFx
-            autoPaddingEnabled: false
-
-            maskEnabled: true
-            maskInverted: true
-            maskSource: holeSrc
-            maskThresholdMin: 0.5
-            maskSpreadAtMin: 1.0
-        }
     }
 
     Rectangle {
@@ -227,11 +165,16 @@ ShellSurface {
 
         radius: Utils.s(Tokens.radius.small)
         color: Colors.getBg()
-        clip: false
+        clip: true
 
         opacity: win.present ? 1 : 0
         scale: win.present ? 1 : 0.9
         transformOrigin: Item.Top
+
+        border {
+            width: Utils.s(win.showBorder ? 1 : 0)
+            color: Colors.outline_variant
+        }
 
         Slot {
             id: calSlot
@@ -256,6 +199,15 @@ ShellSurface {
             slotId: "tray"
             sourceComponent: TrayGrid {
                 isCurrent: traySlot.isCurrent
+                targetScreen: win.targetScreen
+            }
+        }
+
+        Slot {
+            id: trayMenuSlot
+            slotId: "trayMenu"
+            sourceComponent: TrayMenu {
+                isCurrent: trayMenuSlot.isCurrent
                 targetScreen: win.targetScreen
             }
         }
@@ -341,14 +293,14 @@ ShellSurface {
                     target: slot
                     property: "opacity"
                     to: 1
-                    duration: 120
+                    duration: Motion.fastFadeMs
                 }
 
                 Pop {
                     target: slot
                     property: "scale"
                     to: 1
-                    duration: 120
+                    duration: Motion.fastPopMs
                 }
             }
         }

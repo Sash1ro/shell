@@ -14,10 +14,6 @@ Singleton {
 
     signal pinChange
 
-    function init() {
-        Logger.info("Services", "Tray initialized");
-    }
-
     function getTrays(pinned = false): list<SystemTrayItem> {
         return trays.filter(t => isPinned(t.id + t.tooltipTitle) === pinned);
     }

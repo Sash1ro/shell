@@ -185,56 +185,8 @@ Variants {
                     Reposition {}
                 }
 
-                Item {
-                    id: shadowClip
-                    clip: true
-
-                    x: barWindow.position === "left" ? content.width : barWindow.position === "right" ? -barWindow.shadowPad : 0
-                    y: barWindow.position === "top" ? content.height : barWindow.position === "bottom" ? -barWindow.shadowPad : 0
-                    width: barWindow.vertical ? barWindow.shadowPad : content.width
-                    height: barWindow.vertical ? content.height : barWindow.shadowPad
-
-                    Item {
-                        id: caster
-                        width: barWindow.vertical ? content.width : shadowClip.width + 120
-                        height: barWindow.vertical ? shadowClip.height + 120 : content.height
-
-                        x: barWindow.position === "left" ? -content.width : barWindow.position === "right" ? shadowClip.width : -60
-                        y: barWindow.position === "top" ? -content.height : barWindow.position === "bottom" ? shadowClip.height : -60
-
-                        Rectangle {
-                            id: casterRect
-                            anchors.fill: parent
-                            color: Colors.shadow
-                            visible: false
-                            layer.enabled: true
-                        }
-
-                        MultiEffect {
-                            anchors.fill: parent
-                            source: casterRect
-                            shadowEnabled: true
-                            shadowColor: Colors.shadow
-                            shadowOpacity: 0.26
-                            shadowBlur: 1.0
-                            shadowHorizontalOffset: 6 * barWindow.dirX
-                            shadowVerticalOffset: 6 * barWindow.dirY
-                        }
-
-                        MultiEffect {
-                            anchors.fill: parent
-                            source: casterRect
-                            shadowEnabled: true
-                            shadowColor: Colors.shadow
-                            shadowOpacity: 0.14
-                            shadowBlur: 0.4
-                            shadowHorizontalOffset: 1 * barWindow.dirX
-                            shadowVerticalOffset: 1 * barWindow.dirY
-                        }
-                    }
-                }
-
                 Rectangle {
+                    id: bg
                     anchors.fill: parent
                     color: Colors.getBg()
                 }
@@ -256,7 +208,6 @@ Variants {
 
                 Loader {
                     sourceComponent: barWindow.vertical ? rightColumn : rightRow
-
                     anchors.right: barWindow.vertical ? undefined : content.right
                     anchors.rightMargin: Utils.s(8)
                     anchors.bottom: barWindow.vertical ? content.bottom : undefined

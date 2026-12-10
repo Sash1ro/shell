@@ -10,12 +10,14 @@ import qs.components
 BarWidget {
     id: root
 
-    implicitHeight: Utils.s(24)
-    implicitWidth: Utils.s(24)
+    property double iconSize: Utils.s(24)
+    implicitHeight: iconSize
+    implicitWidth: iconSize
 
     Image {
         id: icon
         anchors.fill: parent
+        sourceSize: Qt.size(root.iconSize, root.iconSize)
 
         asynchronous: true
         source: Session.osIconPath

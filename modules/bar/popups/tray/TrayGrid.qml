@@ -12,8 +12,9 @@ import "./shared"
 
 PopupContent {
     id: root
-    implicitWidth: Math.max(layout.implicitWidth, Utils.s(40))
-    implicitHeight: Math.max(layout.implicitHeight, Utils.s(40))
+    readonly property bool empty: rep.count < 1
+    implicitWidth: !empty ? layout.implicitWidth : Utils.s(40)
+    implicitHeight: !empty ? layout.implicitHeight : Utils.s(40)
     clip: true
 
     property bool droppingMode: false
@@ -37,16 +38,27 @@ PopupContent {
 
             delegate: TrayItem {
                 id: trayItem
+                insidePopup: true
+                targetScreen: root.targetScreen
             }
         }
     }
 
     TextIcon {
         anchors.centerIn: parent
+        visible: root.empty && !add.visible
+        opacity: 0.4
+        scale: 0.6 + 0.4 * (1.0 - root.dropProgress)
+        text: "widgets"
+    }
+
+    TextIcon {
+        id: add
+        anchors.centerIn: parent
         visible: root.dropProgress > 0
         opacity: root.dropProgress
         scale: 0.6 + 0.4 * root.dropProgress
-        text: "add_circle"
+        text: root.dropProgress > 0 ? "add_circle" : "widgets"
     }
 
     DropArea {

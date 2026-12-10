@@ -20,8 +20,8 @@ Rectangle {
     color: Qt.alpha(rippleColor, marea.containsMouse ? hoverAlpha : 0.0)
     radius: height / 2
 
-    implicitWidth: Utils.s(fontSize) + Utils.s(2)
-    implicitHeight: Utils.s(fontSize) + Utils.s(2)
+    implicitWidth: iconItem.implicitWidth + Utils.s(fontSize) // horizontal padding
+    implicitHeight: iconItem.implicitHeight + Utils.s(8)
 
     signal leftClicked
     signal rightClicked
@@ -37,7 +37,7 @@ Rectangle {
         anchors.centerIn: parent
         text: root.text
         font.weight: root.fontWeight
-        color : root.textColor
+        color: root.textColor
         size: marea.pressed ? root.fontSize * root.pressedRatio : root.fontSize
 
         Behavior on size {

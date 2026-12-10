@@ -17,10 +17,6 @@ Singleton {
     readonly property bool wifiEnabled: Networking?.wifiEnabled
     readonly property bool wifiConnected: wifiDevices.some(d => isConnected(d))
 
-    function init() {
-        Logger.info("Services", "Network initialized");
-    }
-
     function isConnected(device: NetworkDevice): bool {
         return device && device.state && device.state === ConnectionState.Connected;
     }

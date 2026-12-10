@@ -28,12 +28,12 @@ PopupContent {
         currentIndex: getCurrentIndex()
 
         function getCurrentIndex(): int {
-            return rep.model.indexOf(Media.currentPlayer);
+            return rep.model.indexOf(Media.currentPlayer ?? 0);
         }
 
         Repeater {
             id: rep
-            model: Media.getPlayers()
+            model: Media.getPlayers() ?? []
             delegate: root.pageDelegate
         }
     }

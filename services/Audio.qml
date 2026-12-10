@@ -21,10 +21,6 @@ Singleton {
         objects: [root.sink, root.source]
     }
 
-    function init() {
-        Logger.info("Services", "Audio initialized");
-    }
-
     function resolveTarget(target = null): PwNode {
         if (target !== null)
             return target;

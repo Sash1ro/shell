@@ -9,14 +9,16 @@ Singleton {
     property string current: ""
     property Item anchor: null
     property string screenName: ""
+    property var payload: null
 
     property var bars: []
 
     signal shown
 
-    function show(id: string, item: Item, screen: ShellScreen): void {
+    function show(id: string, item: Item, screen: ShellScreen, data): void {
         current = id;
         anchor = item;
+        payload = data ?? null;
         screenName = screen?.name ?? "";
         open = true;
         shown();
@@ -25,6 +27,7 @@ Singleton {
     function showOrigin(id: string, screen: ShellScreen): void {
         current = id;
         anchor = null;
+        payload = null;
         screenName = screen?.name ?? "";
         open = true;
         shown();
@@ -35,11 +38,11 @@ Singleton {
         current = "";
     }
 
-    function toggle(id: string, item: Item, screen: ShellScreen): void {
-        if (open && current === id && screenName === (screen?.name ?? ""))
+    function toggle(id: string, item: Item, screen: ShellScreen, data): void {
+        if (open && current === id && anchor === item && screenName === (screen?.name ?? ""))
             close();
         else
-            show(id, item, screen);
+            show(id, item, screen, data);
     }
 
     function isOpen(id: string): bool {

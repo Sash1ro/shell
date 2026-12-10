@@ -9,9 +9,7 @@ import qs.services
 
 Singleton {
 
-    function init() {
-        Logger.info("Services", "IPC initialized");
-    }
+    signal init
 
     IpcHandler {
         target: "shell"
@@ -20,12 +18,24 @@ Singleton {
             Lock.lock();
         }
 
+        function settings(): void {
+            GlobalState.settings = !GlobalState.settings;
+        }
+
         function reload(): void {
             Quickshell.reload(false);
         }
 
         function hardReload(): void {
             Quickshell.reload(true);
+        }
+    }
+
+    IpcHandler {
+        target: "settings"
+
+        function reset(): void {
+            Cache.reset();
         }
     }
 

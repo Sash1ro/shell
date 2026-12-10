@@ -51,6 +51,4 @@ Singleton {
     function getIconStr(str: string): string {
         return Quickshell.iconPath(str, fallbackIcon);
     }
-
-    Component.onCompleted: Logger.info("Services", "Apps initialized")
 }

@@ -9,6 +9,8 @@ Singleton {
     id: root
 
     readonly property list<HyprlandToplevel> toplevels: Hyprland.toplevels?.values ?? []
+    readonly property bool gameModeActive: toplevels.some(t => (t.lastIpcObject.tags || []).some(tag => tag.startsWith("game")))
+
     property var _focusHistory: ({})
 
     Connections {
@@ -27,10 +29,6 @@ Singleton {
             newHistory[key] = updatedHistory;
             root._focusHistory = newHistory;
         }
-    }
-
-    function init() {
-        Logger.info("Services", "Hyprland initialized");
     }
 
     function getTopLevelByStr(str: string): HyprlandToplevel {

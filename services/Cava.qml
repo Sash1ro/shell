@@ -11,7 +11,6 @@ Singleton {
     property int barCount: 20
     property var values: new Array(20).fill(0)
     signal frame
-    signal init
 
     onBarCountChanged: _restart()
 

@@ -1,18 +1,17 @@
+pragma Singleton
 import QtQuick
 import Quickshell
-import qs.services
-pragma Singleton
 
 Singleton {
-    function s(v: double) : double {
-        return Scaling.s(v); //qmllint disable missing-property
+    function s(v: double): double {
+        return Math.ceil(v * Cache.display.scale); //qmllint disable missing-property
     }
 
-    function getCenterCoord(item: Item) : point {
+    function getCenterCoord(item: Item): point {
         return item.mapToItem(null, item.width / 2, item.height / 2);
     }
 
-    function numberToKanji(input) : string {
+    function numberToKanji(input): string {
         const num = typeof input === "string" ? Number(input) : input;
         if (!Number.isInteger(num) || num < 1 || num > 100)
             return null;
@@ -27,14 +26,14 @@ Singleton {
         return tens[ten] + ones[one];
     }
 
-    function formatTimeMs(us: double) : string {
+    function formatTimeMs(us: double): string {
         const s = Math.floor(us / 1e+06);
         const m = Math.floor(s / 60);
         const sec = s % 60;
         return m + ":" + (sec < 10 ? "0" + sec : sec);
     }
 
-    function formatTime(s: double) : string {
+    function formatTime(s: double): string {
         const total = Math.floor(s);
         const h = Math.floor(total / 3600);
         const m = Math.floor((total % 3600) / 60);
@@ -45,12 +44,11 @@ Singleton {
         return m + ":" + (sec < 10 ? "0" + sec : sec);
     }
 
-    function secToMs(s: double) : double {
+    function secToMs(s: double): double {
         return s * 1000;
     }
 
-    function dateToString(d: date, format: string) : string {
+    function dateToString(d: date, format: string): string {
         return d.toLocaleString(Qt.locale(), format);
     }
-
 }

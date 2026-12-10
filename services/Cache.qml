@@ -3,8 +3,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-import qs.global
 import qs.services
+import qs.enums
 
 Singleton {
     id: root
@@ -16,6 +16,7 @@ Singleton {
 
     property var _saveResolve: null
     property var _saveReject: null
+    property bool loaded: false
 
     readonly property string filePath: Quickshell.shellPath("data/settings.json")
     readonly property string cat: "Cache"
@@ -24,10 +25,6 @@ Singleton {
     signal updated
     signal updateFail(error: var)
 
-    function init() {
-        Logger.info("Services", "Cache initialized");
-    }
-
     onUpdated: Logger.info(root.cat, "Settings updated")
     onUpdating: Logger.info(root.cat, "Settings updating")
     onUpdateFail: error => Logger.error(root.cat, "Settings update failed : ", error)
@@ -35,11 +32,14 @@ Singleton {
     FileView {
         id: settingsView
         path: Qt.resolvedUrl(root.filePath)
-        blockLoading: !GlobalState.ready //qmllint disable missing-property
         watchChanges: true
         onFileChanged: reload()
 
-        onLoadFailed: e => Logger.error(root.cat, "Settings loading failed : ", e)
+        onLoaded: root.loaded = true
+        onLoadFailed: e => {
+            Logger.error(root.cat, "Settings loading failed : ", e);
+            root.loaded = true;
+        }
 
         onSaved: {
             if (root._saveResolve) {
@@ -48,6 +48,7 @@ Singleton {
                 root._saveReject = null;
             }
             root.updated();
+            saveTimeout.stop();
         }
 
         onSaveFailed: error => {
@@ -57,6 +58,7 @@ Singleton {
                 root._saveReject = null;
             }
             root.updateFail(error);
+            saveTimeout.stop();
         }
 
         JsonAdapter {
@@ -77,12 +79,13 @@ Singleton {
             }
 
             property JsonObject theme: JsonObject {
-                property string engine: "matugen"
-                property string mode: "dark"
+                property int engine: Engine.Matugen
+                property int mode: Mode.Dark
                 property real rounding: 17
-                property string wallpaper: ""
+                property string wallpaper: Quickshell.shellPath("assets/wallpaper/default_1.jpg")
                 property JsonObject surface: JsonObject {
                     property bool transparency: true
+                    property bool borders: false
                     property real alpha: 0.75
                     property bool blur: true
                 }
@@ -98,7 +101,7 @@ Singleton {
         }
     }
 
-    function save() {
+    function _write(action: var): var {
         if (_saveResolve)
             return Promise.reject("Already saving");
 
@@ -108,8 +111,10 @@ Singleton {
             _saveResolve = resolve;
             _saveReject = reject;
 
+            saveTimeout.restart();
+
             try {
-                _file.writeAdapter();
+                action();
             } catch (e) {
                 _saveResolve = null;
                 _saveReject = null;
@@ -118,8 +123,22 @@ Singleton {
         });
     }
 
-    function reset() {
-        _file.setText("");
-        return root.save();
+    function save(): var {
+        return _write(() => _file.writeAdapter());
+    }
+
+    function reset(): void {
+        _write(() => _file.setText("{}")).then(() => Quickshell.reload(false)).catch(err => Logger.error(root.cat, "Reset failed:", err));
+    }
+
+    Timer {
+        id: saveTimeout
+        interval: 3000
+        onTriggered: {
+            if (root._saveReject)
+                root._saveReject("Save timed out");
+            root._saveResolve = null;
+            root._saveReject = null;
+        }
     }
 }
