@@ -21,9 +21,11 @@ Rectangle {
     implicitWidth: iconItem.implicitWidth + Utils.s(4)
     implicitHeight: iconItem.implicitHeight + Utils.s(4)
 
-    signal leftClicked
-    signal rightClicked
-    signal middleClicked
+    signal leftClicked(MouseEvent mouse)
+    signal rightClicked(MouseEvent mouse)
+    signal middleClicked(MouseEvent mouse)
+    signal wheelUp(WheelEvent wheel)
+    signal wheelDown(WheelEvent wheel)
 
     IconImage {
         id: iconItem
@@ -47,9 +49,12 @@ Rectangle {
     SMArea {
         id: marea
         anchors.fill: parent
-        onLeftClicked: root.leftClicked()
-        onRightClicked: root.rightClicked()
-        onMiddleClicked: root.middleClicked()
+
+        onLeftClicked: m => root.leftClicked(m)
+        onRightClicked: m => root.rightClicked(m)
+        onMiddleClicked: m => root.middleClicked(m)
+        onWheelUp: m => root.wheelUp(m)
+        onWheelDown: m => root.wheelDown(m)
 
         onPressed: mouse => ripple.trigger(mouse.x, mouse.y)
         onReleased: ripple.release()

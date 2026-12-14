@@ -1,11 +1,13 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
 import Quickshell.Networking
 
 Singleton {
     id: root
+
     readonly property list<NetworkDevice> devices: Networking.devices?.values
     readonly property list<WifiDevice> wifiDevices: devices.filter(d => d.type === DeviceType.Wifi)
     readonly property list<WiredDevice> wiredDevices: devices.filter(d => d.type === DeviceType.Wired)

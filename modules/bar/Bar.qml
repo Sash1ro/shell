@@ -6,6 +6,7 @@ import QtQuick.Effects
 
 import qs.components
 import qs.config
+import qs.enums
 import qs.services
 import qs.animations
 import "./widgets"
@@ -21,27 +22,32 @@ Variants {
             name: `bar-${screen.name}`
             screen: scope.modelData
 
-            readonly property string position: "top"
-            readonly property bool vertical: position === "left" || position === "right"
+            readonly property int position: GlobalState.barPosition
+            readonly property bool vertical: position === BarPosition.Left || position === BarPosition.Right
             readonly property real barHeight: Utils.s(Cache.bar.height) //qmllint disable missing-property
             readonly property real shadowPad: 32
-            readonly property int dirX: position === "left" ? 1 : position === "right" ? -1 : 0
-            readonly property int dirY: position === "top" ? 1 : position === "bottom" ? -1 : 0
+            readonly property int dirX: position === BarPosition.Left ? 1 : position === BarPosition.Right ? -1 : 0
+            readonly property int dirY: position === BarPosition.Top ? 1 : position === BarPosition.Bottom ? -1 : 0
             readonly property real defSpacing: Utils.s(Tokens.spacing.medium) //qmllint disable missing-property
 
             implicitWidth: vertical ? barHeight + shadowPad : 0
             implicitHeight: vertical ? 0 : barHeight + shadowPad
-            exclusiveZone: barHeight
+            exclusiveZone: Cache.bar.autohide ? 0 : barHeight
 
             WlrLayershell.layer: WlrLayer.Overlay
-
-            Component.onCompleted: PopupService.bars.push(barWindow)
-
             aboveWindows: true
-            anchors.left: vertical ? position === "left" : true
-            anchors.right: vertical ? position === "right" : true
-            anchors.top: vertical ? true : position === "top"
-            anchors.bottom: vertical ? true : position === "bottom"
+            anchors.left: vertical ? position === BarPosition.Left : true
+            anchors.right: vertical ? position === BarPosition.Right : true
+            anchors.top: vertical ? true : position === BarPosition.Top
+            anchors.bottom: vertical ? true : position === BarPosition.Bottom
+
+            margins { //qmllint disable
+                top: barWindow.flush ? 0 : Cache.bar.margins //qmllint disable missing-property
+                left: barWindow.flush ? 0 : Cache.bar.margins //qmllint disable missing-property
+                right: barWindow.flush ? 0 : Cache.bar.margins //qmllint disable missing-property
+                bottom: barWindow.flush ? 0 : Cache.bar.margins //qmllint disable missing-property
+            }
+
             color: "transparent"
 
             mask: Region {
@@ -57,24 +63,16 @@ Variants {
                 bar: barWindow
             }
 
+            readonly property bool flush: Cache.bar.autohide || hidden || HyprlandService.fullscreenOnScreen(barWindow.screen) || Cache.bar.margins === 0
+
             readonly property bool hidden: {
-                let win = ToplevelManager.activeToplevel;
-
-                if (hover.hovered || PopupService.open)
-                    return false;
-                if (!win || !win.fullscreen)
+                if (hover.hovered || (PopupService.open && !hidden))
                     return false;
 
-                let screens = win.screens; //qmllint disable unresolved-type
-                if (!screens || screens.length === 0) //qmllint disable missing-property
+                if (Cache.bar.autohide)
                     return true;
 
-                for (let screen of screens) {
-                    if (screen === barWindow.screen)
-                        return true;
-                }
-
-                return false;
+                return HyprlandService.fullscreenOnScreen(barWindow.screen);
             }
 
             Component {
@@ -113,7 +111,7 @@ Variants {
             Component {
                 id: rightRow
                 Row {
-                    spacing: Utils.s(Tokens.spacing.small) //qmllint disable missing-property
+                    spacing: Utils.s(Tokens.spacing.verySmall) //qmllint disable missing-property
                     Tray {
                         bar: barWindow
                         targetScreen: barWindow.screen //qmllint disable missing-type
@@ -156,18 +154,18 @@ Variants {
                 height: barWindow.vertical ? parent.height : barWindow.barHeight
 
                 x: {
-                    if (barWindow.position === "left")
-                        return barWindow.hidden ? -width : 0;
-                    if (barWindow.position === "right")
-                        return parent.width - width + (barWindow.hidden ? width : 0);
+                    if (barWindow.position === BarPosition.Left)
+                        return barWindow.hidden ? -width + 5 : 0;
+                    if (barWindow.position === BarPosition.Right)
+                        return barWindow.hidden ? parent.width - 5 : parent.width - width;
                     return 0;
                 }
 
                 y: {
-                    if (barWindow.position === "top")
+                    if (barWindow.position === BarPosition.Top)
                         return barWindow.hidden ? -height + 5 : 0;
-                    if (barWindow.position === "bottom")
-                        return parent.height - height + (barWindow.hidden ? height - 5 : 0);
+                    if (barWindow.position === BarPosition.Bottom)
+                        return barWindow.hidden ? parent.height - 5 : parent.height - height;
                     return 0;
                 }
 
@@ -189,6 +187,7 @@ Variants {
                     id: bg
                     anchors.fill: parent
                     color: Colors.getBg()
+                    radius: barWindow.flush ? 0 : Cache.bar.cornerRadius
                 }
 
                 Loader {

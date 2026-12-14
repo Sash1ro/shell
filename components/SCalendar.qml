@@ -43,22 +43,6 @@ Item {
         RowLayout {
             Layout.fillWidth: true
 
-            IconButton {
-                icon: "chevron_backward"
-                onLeftClicked: {
-                    if (root.displayMonth === 0) {
-                        root.displayMonth = 11;
-                        root.displayYear -= 1;
-                    } else {
-                        root.displayMonth -= 1;
-                    }
-                }
-            }
-
-            Item {
-                Layout.fillWidth: true
-            }
-
             Row {
                 spacing: Utils.s(Tokens.spacing.small) //qmllint disable missing-property
                 SText {
@@ -84,6 +68,7 @@ Item {
                         onClicked: {
                             root.displayMonth = root.today.getMonth();
                             root.displayYear = root.today.getFullYear();
+                            root._indicatorPlaced = false;
                         }
                     }
                 }
@@ -94,8 +79,22 @@ Item {
             }
 
             IconButton {
+                icon: "chevron_backward"
+                onLeftClicked: {
+                    root._indicatorPlaced = false;
+                    if (root.displayMonth === 0) {
+                        root.displayMonth = 11;
+                        root.displayYear -= 1;
+                    } else {
+                        root.displayMonth -= 1;
+                    }
+                }
+            }
+
+            IconButton {
                 icon: "chevron_forward"
                 onLeftClicked: {
+                    root._indicatorPlaced = false;
                     if (root.displayMonth === 11) {
                         root.displayMonth = 0;
                         root.displayYear += 1;
@@ -127,13 +126,12 @@ Item {
 
             StretchBar2D {
                 id: indicator
-                color: Colors.primary
+                color: Colors.primary_container
                 opacity: root.selectedInView ? 1 : 0
+                scale: opacity > 0 ? 1 : 0.8
 
-                Behavior on opacity {
-                    Fade {
-                        duration: Motion.outMs
-                    }
+                Behavior on scale {
+                    Pop {}
                 }
             }
 
@@ -170,7 +168,7 @@ Item {
                         anchors.centerIn: parent
                         text: wrapper.model.day
                         font.weight: wrapper.isToday && !wrapper.isSelected ? 500 : 450
-                        color: wrapper.isSelected ? Colors.on_primary : !wrapper.isCurrentMonth ? Qt.darker(Colors.on_surface_variant) : wrapper.isToday ? Colors.primary : Colors.on_surface_variant
+                        color: wrapper.isSelected ? Colors.on_primary_container: !wrapper.isCurrentMonth ? Qt.darker(Colors.on_surface_variant) : wrapper.isToday ? Colors.primary : Colors.on_surface_variant
                     }
 
                     SMArea {

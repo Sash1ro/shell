@@ -1,8 +1,9 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
-import Quickshell.Services.Mpris
+
 import QtQuick
 import Quickshell
+import Quickshell.Services.Mpris
 
 Singleton {
     id: root
@@ -200,6 +201,7 @@ Singleton {
 
     Timer {
         id: playerStateMonitor
+
         interval: 2000
         repeat: true
         running: true
@@ -211,9 +213,10 @@ Singleton {
     }
 
     Connections {
-        target: Mpris.players
         function onValuesChanged() {
             updateCurrent();
         }
+
+        target: Mpris.players
     }
 }

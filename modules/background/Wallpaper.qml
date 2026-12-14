@@ -1,8 +1,12 @@
+pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import qs.animations
 import qs.services
+import qs.components
+import qs.config
 
 Scope {
     Variants {
@@ -14,12 +18,19 @@ Scope {
             id: root
 
             required property var modelData
+            property bool tinted: Cache.theme.wallpaper.tinted
+            property real tintAmount: tinted ? 0.8 : 0
+            property int transition: Cache.theme.wallpaper.transition
+
+            Behavior on tintAmount {
+                Settle {}
+            }
 
             screen: modelData
-            color: "transparent"
+            color: Colors.surface
             aboveWindows: false
             WlrLayershell.layer: WlrLayer.Background
-            WlrLayershell.namespace: "hyprlab-background"
+            WlrLayershell.namespace: "quickshell-background"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             exclusionMode: ExclusionMode.Ignore
 
@@ -30,35 +41,111 @@ Scope {
                 top: true
             }
 
+            Loader {
+                anchors.fill: parent
+                active: stage.front.status !== Image.Ready
+                sourceComponent: Item {
+                    anchors.fill: parent
+
+                    Row {
+                        spacing: Utils.s(Tokens.spacing.huge)
+                        anchors.centerIn: parent
+
+                        TextIcon {
+                            id: loadingIcon
+                            anchors.verticalCenter: parent.verticalCenter
+                            size: 60
+                            text: stage.back.status === Image.Error ? "broken_image" : "refresh"
+
+                            Loading {
+                                target: loadingIcon
+                                running: stage.back.status === Image.Loading
+                            }
+                        }
+
+                        SText {
+                            anchors.verticalCenter: parent.verticalCenter
+                            size: Tokens.fontSize.xxl
+                            text: stage.back.status === Image.Error ? "No Wallpaper !!!" : "Loading wallpaper"
+                        }
+                    }
+                }
+            }
+
             Item {
+                id: stage
+
+                property string path: Cache.theme.wallpaper.path
+                property WallLayer front: layerA
+                property WallLayer back: layerB
+                property bool animating: false
+
                 anchors.fill: parent
                 clip: true
 
-                Image {
-                    id: wallpaper
+                layer.enabled: root.tintAmount > 0
+                layer.effect: MultiEffect {
+                    colorization: root.tintAmount
+                    colorizationColor: Colors.primary
+                }
 
-                    anchors.fill: parent
-                    source: Cache.theme.wallpaper //qmllint disable missing-property
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    sourceSize: Qt.size(root.width, root.height)
-                    opacity: 0
-                    visible: opacity > 0
-                    onStatusChanged: {
-                        if (status === Image.Ready)
-                            opacityAnimator.restart();
+                onPathChanged: load()
+                Component.onCompleted: load()
+
+                function load() {
+                    if (animating)
+                        settle();
+                    back.source = "";
+                    back.source = path;
+                }
+
+                function settle() {
+                    front.finish();
+                    back.hide();
+                    animating = false;
+                }
+
+                function reveal() {
+                    const incoming = back;
+                    const outgoing = front;
+                    outgoing.z = 0;
+                    incoming.z = 1;
+                    front = incoming;
+                    back = outgoing;
+                    animating = true;
+                    incoming.show();
+                }
+
+                function done() {
+                    animating = false;
+                    back.hide();
+                }
+
+                WallLayer {
+                    id: layerA
+                    targetSize: Qt.size(root.width, root.height)
+                    transition: root.transition
+                    onLoaded: {
+                        if (stage.back === layerA)
+                            stage.reveal();
                     }
+                    onShown: {
+                        if (stage.front === layerA)
+                            stage.done();
+                    }
+                }
 
-                    SequentialAnimation {
-                        id: opacityAnimator
-
-                        Fade {
-                            target: wallpaper
-                            properties: "opacity"
-                            from: 0
-                            to: 1
-                            duration: 500
-                        }
+                WallLayer {
+                    id: layerB
+                    targetSize: Qt.size(root.width, root.height)
+                    transition: root.transition
+                    onLoaded: {
+                        if (stage.back === layerB)
+                            stage.reveal();
+                    }
+                    onShown: {
+                        if (stage.front === layerB)
+                            stage.done();
                     }
                 }
             }

@@ -8,6 +8,7 @@ import qs.components
 
 PopupContent {
     id: root
+    padding: Utils.s(Tokens.spacing.normal)
 
     property real pageWidth: Utils.s(250)
     property real pageSpacing: Utils.s(Tokens.spacing.normal) //qmllint disable missing-property

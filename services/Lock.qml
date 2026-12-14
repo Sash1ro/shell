@@ -1,12 +1,11 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 
+import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import QtQuick
-
-import qs.modules.lock
 import qs.services
+import qs.modules.lock
 
 Singleton {
     id: root
@@ -20,12 +19,13 @@ Singleton {
 
     WlSessionLock {
         id: lockO
+
         locked: false
 
         WlSessionLockSurface {
             id: lockSurface
-            color: Colors.transparent
 
+            color: Colors.transparent
             Component.onCompleted: root.screen = screen
 
             Surface {
@@ -39,6 +39,7 @@ Singleton {
 
     Context {
         id: lockContext
+
         onUnlocked: {
             lockO.locked = false;
         }

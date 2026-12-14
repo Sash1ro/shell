@@ -18,6 +18,7 @@ Item {
     property int currentIndex: 0
     property real pageWidth: Utils.s(250)
     property bool showThumbnail: false
+    property bool compact: false
 
     property alias topContent: topSlot.data
     property alias leftActions: leftSlot.data
@@ -73,6 +74,7 @@ Item {
 
         Item {
             id: topSlot
+            visible: !page.compact
             Layout.fillWidth: true
             Layout.preferredHeight: width
         }

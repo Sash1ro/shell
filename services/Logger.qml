@@ -1,9 +1,9 @@
 pragma Singleton
+
 import QtQuick
 import Quickshell
 
 Singleton {
-
     function red(text) {
         return `\x1b[31m${text}\x1b[0m`;
     }

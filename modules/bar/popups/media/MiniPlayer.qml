@@ -1,5 +1,7 @@
 pragma ComponentBehavior: Bound
 
+import QtQuick
+
 import qs.config
 import qs.services
 import qs.components
@@ -9,18 +11,22 @@ import "./shared"
 MediaBase {
     id: root
 
-    pageWidth: Utils.s(250)
+    property bool compact: false
+    pageWidth: compact ? Utils.s(300) : Utils.s(250)
 
     pageDelegate: PlayerPage {
         id: page
         popupCurrent: root.isCurrent
         currentIndex: root.currentIndex
         pageWidth: root.pageWidth
+        showThumbnail: root.compact
+        compact: root.compact
 
         topContent: LoadedImage {
             anchors.fill: parent
+            visible: !root.compact
             fill: false
-            load: page.isCurrentPage && page.shouldBeLoaded
+            load: visible && page.isCurrentPage && page.shouldBeLoaded
             rounded: true
             fallbackIcon: "equalizer"
             radius: Utils.s(Tokens.radius.small) //qmllint disable missing-property

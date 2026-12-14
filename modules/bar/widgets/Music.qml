@@ -12,10 +12,16 @@ BarWidget {
 
     readonly property MprisPlayer current: Media.currentPlayer ?? null
     readonly property bool noMedia: current === null
-
     readonly property string song: root.current?.trackTitle ?? ""
     readonly property string artist: root.current?.trackArtist ?? ""
     readonly property string art: root.current?.trackArtUrl ?? ""
+
+    enum Type {
+        Default,
+        Visualizer
+    }
+
+    property int layout: Music.Default
 
     property string shownSong: ""
     property string shownArtist: ""
@@ -33,6 +39,10 @@ BarWidget {
 
     Component.onCompleted: {
         sync();
+
+        if (root.layout === Music.Visualizer) {
+            Cava.start();
+        }
     }
 
     onSongChanged: swap.restart()
@@ -70,7 +80,16 @@ BarWidget {
             iconSize: Tokens.iconSize.big //qmllint disable missing-property
         }
 
+        CavaVisualizer {
+            visible: root.layout === Music.Visualizer
+            Layout.fillHeight: true
+            Layout.alignment: Qt.AlignVCenter
+            position: "center"
+            Layout.preferredWidth: 30
+        }
+
         SText {
+            visible: !(root.layout === Music.Visualizer)
             Layout.maximumWidth: Utils.s(Tokens.maxTextSize)
             text: root.shownSong !== "" ? root.shownSong : root.noMedia ? "No media" : "Unknown"
             color: Colors.on_surface
@@ -82,7 +101,7 @@ BarWidget {
             text: root.shownArtist
             alt: true
             elide: Text.ElideRight
-            visible: text !== ""
+            visible: text !== "" && !(root.layout === Music.Visualizer)
         }
     }
 

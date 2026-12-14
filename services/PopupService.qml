@@ -1,4 +1,5 @@
 pragma Singleton
+
 import QtQuick
 import Quickshell
 
@@ -10,8 +11,6 @@ Singleton {
     property Item anchor: null
     property string screenName: ""
     property var payload: null
-
-    property var bars: []
 
     signal shown
 
@@ -62,6 +61,7 @@ Singleton {
 
     Timer {
         id: closeTimer
+
         interval: 1
         onTriggered: root.close()
     }

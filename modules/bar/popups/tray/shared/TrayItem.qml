@@ -1,22 +1,36 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import Quickshell
-import Quickshell.Services.SystemTray
-
+import qs.animations
 import qs.components
 import qs.services
-import qs.animations
+import Quickshell.Services.SystemTray
 
 Item {
     id: trayItem
+
     required property SystemTrayItem modelData
     required property ShellScreen targetScreen
     readonly property string trayId: modelData.id ?? modelData.title
     readonly property bool dragging: dragHandler.active
 
+    property real tintAmount: 0.8
+
     property url dragImage
     property bool shown: false
+    property bool insidePopup: false
+
+    function openMenu(): void {
+        if (!modelData.hasMenu)
+            return;
+
+        const anchorItem = insidePopup ? PopupService.anchor : trayItem;
+        PopupService.toggle("trayMenu", anchorItem, targetScreen, {
+            item: modelData
+        });
+    }
 
     implicitHeight: Utils.s(20)
     implicitWidth: Utils.s(20)
@@ -24,14 +38,6 @@ Item {
     opacity: dragHandler.active ? 0.4 : (shown ? 1 : 0)
 
     Component.onCompleted: shown = true
-
-    Behavior on scale {
-        Pop {}
-    }
-
-    Behavior on opacity {
-        Fade {}
-    }
 
     Drag.dragType: Drag.Automatic
     Drag.active: dragHandler.active
@@ -42,16 +48,36 @@ Item {
             "application/x-tray-item": trayItem.trayId
         })
 
+    Behavior on scale {
+        Pop {}
+    }
+
+    Behavior on opacity {
+        Fade {}
+    }
+
     Image {
         id: icon
+
         anchors.fill: parent
         source: trayItem.modelData.icon
-
         onSourceChanged: trayItem.dragImage = ""
+        visible: true
+        layer.enabled: Cache.theme.tintTrayIcon //qmllint disable missing-property
+        layer.effect: ShaderEffect {
+            id: tintEffect
+
+            property var source
+            property color tint: Colors.primary
+
+            anchors.fill: parent
+            fragmentShader: Quickshell.shellPath("assets/shaders/tint.frag.qsb")
+        }
     }
 
     DragHandler {
         id: dragHandler
+
         target: null
     }
 
@@ -67,17 +93,5 @@ Item {
         onLeftClicked: trayItem.modelData.onlyMenu ? trayItem.openMenu() : trayItem.modelData.activate()
         onMiddleClicked: trayItem.modelData.secondaryActivate()
         onRightClicked: trayItem.openMenu()
-    }
-
-    property bool insidePopup: false
-
-    function openMenu(): void {
-        if (!modelData.hasMenu)
-            return;
-
-        const anchorItem = insidePopup ? PopupService.anchor : trayItem;
-        PopupService.toggle("trayMenu", anchorItem, targetScreen, {
-            item: modelData
-        });
     }
 }

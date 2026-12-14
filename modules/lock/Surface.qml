@@ -175,57 +175,57 @@ Item {
                             text: root.context.unlocking ? "lock_open" : "lock"
                         }
 
-                        STextField {
-                            id: box
-                            focus: true
-                            transparent: true
-                            echoMode: TextInput.Password
-                            inputMethodHints: Qt.ImhSensitiveData
-                            Layout.alignment: Qt.AlignCenter
-                            Layout.preferredWidth: 250
-                            transformOrigin: Item.Center
-                            placeholderText: SysInfo.username
+                        // STextField {
+                        //     id: box
+                        //     focus: true
+                        //     transparent: true
+                        //     echoMode: TextInput.Password
+                        //     inputMethodHints: Qt.ImhSensitiveData
+                        //     Layout.alignment: Qt.AlignCenter
+                        //     Layout.preferredWidth: 250
+                        //     transformOrigin: Item.Center
+                        //     placeholderText: SysInfo.username
 
-                            onTextChanged: () => {
-                                if (text != "") {
-                                    root.context.showFail = false;
-                                }
-                            }
+                        //     onTextChanged: () => {
+                        //         if (text != "") {
+                        //             root.context.showFail = false;
+                        //         }
+                        //     }
 
-                            onAccepted: () => {
-                                root.validate();
-                            }
+                        //     onAccepted: () => {
+                        //         root.validate();
+                        //     }
 
-                            Connections {
-                                target: root.context
+                        //     Connections {
+                        //         target: root.context
 
-                                function onUnlockingChanged() {
-                                    if (root.context.unlocking === false) {
-                                        box.text = "";
-                                    }
-                                }
+                        //         function onUnlockingChanged() {
+                        //             if (root.context.unlocking === false) {
+                        //                 box.text = "";
+                        //             }
+                        //         }
 
-                                function onPamSuccess() {
-                                    lockIcon.text = "lock_open_right";
-                                    bg.scale = 1;
-                                    content.opacity = 0;
-                                    delay.restart();
-                                }
-                            }
+                        //         function onPamSuccess() {
+                        //             lockIcon.text = "lock_open_right";
+                        //             bg.scale = 1;
+                        //             content.opacity = 0;
+                        //             delay.restart();
+                        //         }
+                        //     }
 
-                            Timer {
-                                id: delay
-                                interval: 200
-                                onTriggered: {
-                                    root.context.unlocked();
-                                    console.log("unlock successfully");
-                                }
-                            }
+                        //     Timer {
+                        //         id: delay
+                        //         interval: 200
+                        //         onTriggered: {
+                        //             root.context.unlocked();
+                        //             console.log("unlock successfully");
+                        //         }
+                        //     }
 
-                            Behavior on implicitWidth {
-                                Resize {}
-                            }
-                        }
+                        //     Behavior on implicitWidth {
+                        //         Resize {}
+                        //     }
+                        // }
 
                         TextIcon {
                             Layout.alignment: Qt.AlignCenter

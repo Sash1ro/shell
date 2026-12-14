@@ -1,10 +1,10 @@
 pragma Singleton
+
 import QtQuick
 import Quickshell
 import Quickshell.Io
-
-import qs.services
 import qs.enums
+import qs.services
 
 Singleton {
     id: root
@@ -19,25 +19,56 @@ Singleton {
     property bool loaded: false
 
     readonly property string filePath: Quickshell.shellPath("data/settings.json")
-    readonly property string cat: "Cache"
+    readonly property string serviceName: "Cache"
 
     signal updating
     signal updated
     signal updateFail(error: var)
 
-    onUpdated: Logger.info(root.cat, "Settings updated")
-    onUpdating: Logger.info(root.cat, "Settings updating")
-    onUpdateFail: error => Logger.error(root.cat, "Settings update failed : ", error)
+    function _write(action: var): var {
+        if (_saveResolve)
+            return Promise.reject("Already saving");
+
+        root.updating();
+
+        return new Promise((resolve, reject) => {
+            _saveResolve = resolve;
+            _saveReject = reject;
+
+            saveTimeout.restart();
+
+            try {
+                action();
+            } catch (e) {
+                _saveResolve = null;
+                _saveReject = null;
+                reject(e);
+            }
+        });
+    }
+
+    function save(): var {
+        return _write(() => _file.writeAdapter());
+    }
+
+    function reset(): void {
+        _write(() => _file.setText("{}")).then(() => Quickshell.reload(false)).catch(err => Logger.error(root.serviceName, "Reset failed:", err));
+    }
+
+    onUpdated: Logger.info(root.serviceName, "Settings updated")
+    onUpdating: Logger.info(root.serviceName, "Settings updating")
+    onUpdateFail: error => Logger.error(root.serviceName, "Settings update failed : ", error)
 
     FileView {
         id: settingsView
+
         path: Qt.resolvedUrl(root.filePath)
         watchChanges: true
         onFileChanged: reload()
 
         onLoaded: root.loaded = true
         onLoadFailed: e => {
-            Logger.error(root.cat, "Settings loading failed : ", e);
+            Logger.error(root.serviceName, "Settings loading failed : ", e);
             root.loaded = true;
         }
 
@@ -79,10 +110,19 @@ Singleton {
             }
 
             property JsonObject theme: JsonObject {
-                property int engine: Engine.Matugen
                 property int mode: Mode.Dark
+                property int sourceColorIndex: 0
+                property bool useWallColor: true
+                property bool tintTrayIcon: false
+                property color customColor: "#3C60D7"
+                property int schemeType: Mode.TonalSpot
                 property real rounding: 17
-                property string wallpaper: Quickshell.shellPath("assets/wallpaper/default_1.jpg")
+                property JsonObject wallpaper: JsonObject {
+                    property int transition: WallpaperTransition.Curtain
+                    property string path: Quickshell.shellPath("assets/wallpaper/default_1.jpg")
+                    property string folder: Quickshell.shellPath("assets/wallpaper/")
+                    property bool tinted: false
+                }
                 property JsonObject surface: JsonObject {
                     property bool transparency: true
                     property bool borders: false
@@ -101,38 +141,9 @@ Singleton {
         }
     }
 
-    function _write(action: var): var {
-        if (_saveResolve)
-            return Promise.reject("Already saving");
-
-        root.updating();
-
-        return new Promise((resolve, reject) => {
-            _saveResolve = resolve;
-            _saveReject = reject;
-
-            saveTimeout.restart();
-
-            try {
-                action();
-            } catch (e) {
-                _saveResolve = null;
-                _saveReject = null;
-                reject(e);
-            }
-        });
-    }
-
-    function save(): var {
-        return _write(() => _file.writeAdapter());
-    }
-
-    function reset(): void {
-        _write(() => _file.setText("{}")).then(() => Quickshell.reload(false)).catch(err => Logger.error(root.cat, "Reset failed:", err));
-    }
-
     Timer {
         id: saveTimeout
+
         interval: 3000
         onTriggered: {
             if (root._saveReject)

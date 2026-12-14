@@ -21,13 +21,15 @@ MediaBase {
         readonly property bool wantsLyrics: popupCurrent && isCurrentPage
         readonly property string trackKey: songTitle + "|" + songArtist
 
-        onShouldBeLoadedChanged: shouldBeLoaded ? Cava.start() : Cava.stop()
         onWantsLyricsChanged: if (wantsLyrics)
             lyricsTimer.restart()
         onTrackKeyChanged: if (wantsLyrics)
             lyricsTimer.restart()
-        Component.onCompleted: if (wantsLyrics)
-            lyricsTimer.restart()
+        Component.onCompleted: {
+            if (wantsLyrics)
+                lyricsTimer.restart();
+            Cava.start();
+        }
 
         topContent: [
             LyricsView {
@@ -46,6 +48,7 @@ MediaBase {
         ]
 
         leftActions: CavaVisualizer {
+            width: 30
             position: "center"
         }
     }

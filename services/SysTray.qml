@@ -2,9 +2,8 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Services.SystemTray
-
 import qs.services
+import Quickshell.Services.SystemTray
 
 Singleton {
     id: root

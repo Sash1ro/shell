@@ -6,8 +6,8 @@ import QtQuick.Layouts
 import qs.services
 import qs.components
 import qs.animations
-import qs.config
 
+import qs.config
 import qs.modules.bar.popups.tray.shared
 
 BarWidget {
@@ -21,6 +21,7 @@ BarWidget {
 
     property bool droppingMode: false
     property real dropProgress: droppingMode ? 1 : 0
+
     Behavior on dropProgress {
         Settle {}
     }
@@ -39,6 +40,7 @@ BarWidget {
             opacity: root.dropProgress
             scale: 0.6 + 0.4 * root.dropProgress
             text: "add_circle"
+            size: Tokens.iconSize.normal
         }
 
         Repeater {
@@ -47,6 +49,8 @@ BarWidget {
             delegate: TrayItem {
                 id: trayItem
                 targetScreen: root.targetScreen
+                implicitHeight: Utils.s(18)
+                implicitWidth: Utils.s(18)
                 onDraggingChanged: PopupService.show("tray", root, root.targetScreen)
             }
         }
@@ -56,7 +60,7 @@ BarWidget {
             Layout.alignment: Qt.AlignVCenter
             icon: "keyboard_arrow_down"
             rotation: root.open ? 180 : 0
-            iconSize: Tokens.iconSize.semiBig //qmllint disable missing-property
+            iconSize: Tokens.iconSize.normal //qmllint disable missing-property
             onLeftClicked: () => {
                 PopupService.toggle("tray", root, root.targetScreen);
             }

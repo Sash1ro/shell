@@ -8,6 +8,7 @@ Singleton {
     id: root
 
     readonly property list<DesktopEntry> apps: DesktopEntries.applications.values
+    readonly property list<DesktopEntry> displayedApps: DesktopEntries.applications.values.filter(a => !a.noDisplay)
     readonly property string fallbackIcon: "application-x-executable"
     readonly property var idOverrides: ({
             "vscodium": "vscodium"

@@ -1,8 +1,8 @@
 pragma Singleton
+
 import QtQuick
 import Quickshell
 import Quickshell.Io
-
 import qs.services
 
 Singleton {
@@ -14,6 +14,23 @@ Singleton {
     property var _resolveIconCallback: null
     property var _rejectIconCallback: null
     property string osIconPath: ""
+    property var wallpapers: []
+    property var _wallpapersTmp: []
+    property string _wallpapersPath: ""
+    property bool wallpapersScanned: false
+    property bool wallpapersScanning: false
+
+    function scanWallpapers(force = false): void {
+        if (!Cache.loaded || wallpapersScanning || (wallpapersScanned && !force))
+            return;
+
+        _wallpapersPath = String(Cache.theme.wallpaper.folder); //qmllint disable missing-property
+        if (!_wallpapersPath.endsWith("/"))
+            _wallpapersPath += "/";
+        _wallpapersTmp = [];
+        wallpapersScanning = true;
+        wallpaperScanner.exec(["ls", "-1", _wallpapersPath]);
+    }
 
     function openFilePicker(title = null): var {
         const cmd = title ? [...filePicker.command, "--title", title] : filePicker.command;
@@ -45,6 +62,7 @@ Singleton {
         try {
             Logger.info("Session", "Initialisation of the shell");
             root.initIcon();
+            root.scanWallpapers();
             Media.init();
             Ipc.init();
             GlobalState.ready = true; //qmllint disable missing-property
@@ -53,6 +71,36 @@ Singleton {
         } catch (error) {
             Logger.error("Session", error);
         }
+    }
+
+    function logout(): void {
+        console.log("Logging out...");
+        HyprlandService.exit();
+    }
+
+    function reboot(): void {
+        console.log("Rebooting...");
+        Quickshell.execDetached(["systemctl", "reboot"]);
+    }
+
+    function shutdown(): void {
+        console.log("Shutting down...");
+        Quickshell.execDetached(["systemctl", "poweroff"]);
+    }
+
+    function lock(): void {
+        console.log("Locking...");
+        Lock.lock();
+    }
+
+    function suspend(): void {
+        console.log("Suspending...");
+        Quickshell.execDetached(["loginctl", "suspend"]);
+    }
+
+    function hibernate(): void {
+        console.log("Hibernating...");
+        Quickshell.execDetached(["loginctl", "hibernate"]);
     }
 
     Process {
@@ -89,7 +137,31 @@ Singleton {
     }
 
     Process {
+        id: wallpaperScanner
+
+        stdout: SplitParser {
+            onRead: line => {
+                if (/\.(png|jpe?g|webp|bmp|gif)$/i.test(line))
+                    root._wallpapersTmp.push(root._wallpapersPath + line);
+            }
+        }
+        stderr: SplitParser {
+            onRead: line => {
+                if (line.trim() !== "")
+                    Logger.warn("Session", `Wallpaper scan: ${line.trim()}`);
+            }
+        }
+        onExited: {
+            root.wallpapers = root._wallpapersTmp;
+            root._wallpapersTmp = [];
+            root.wallpapersScanning = false;
+            root.wallpapersScanned = true;
+        }
+    }
+
+    Process {
         id: filePicker
+
         command: ["zenity", "--file-selection"]
 
         stdout: StdioCollector {
@@ -108,33 +180,12 @@ Singleton {
         }
     }
 
-    function logout(): void {
-        console.log("Logging out...");
-        HyprlandService.exit();
-    }
+    Connections {
+        function onLoadedChanged(): void {
+            if (Cache.loaded)
+                root.scanWallpapers();
+        }
 
-    function reboot(): void {
-        console.log("Rebooting...");
-        Quickshell.execDetached(["systemctl", "reboot"]);
-    }
-
-    function shutdown(): void {
-        console.log("Shutting down...");
-        Quickshell.execDetached(["systemctl", "poweroff"]);
-    }
-
-    function lock(): void {
-        console.log("Locking...");
-        Lock.lock();
-    }
-
-    function suspend(): void {
-        console.log("Suspending...");
-        Quickshell.execDetached(["loginctl", "suspend"]);
-    }
-
-    function hibernate(): void {
-        console.log("Hibernating...");
-        Quickshell.execDetached(["loginctl", "hibernate"]);
+        target: Cache
     }
 }

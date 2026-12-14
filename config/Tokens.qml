@@ -3,8 +3,11 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import qs.services
 
 Singleton {
+    readonly property real targetOpacity: Cache.theme.surface.transparency ? Cache.theme.surface.alpha : 1
+    readonly property real realBarSpace: Math.ceil(Utils.s(Cache.bar.height) + Cache.bar.margins)
     readonly property real altOpacity: 0.7
     readonly property real maxTextSize: 200
     readonly property real maxAltTextSize: 160

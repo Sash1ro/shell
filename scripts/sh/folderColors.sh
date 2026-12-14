@@ -2,50 +2,40 @@
 set -euo pipefail
 
 source "$HOME/.config/quickshell/scripts/sh/base.env"
-file="$THEMES_DIR/current/folder"
-distpy="$SCRIPT_DIR/py/dist.py"
 
-#COLORS FROM PAPIRUS FOLDERS
-declare -A COLORS=(
-    ["cyan"]="#00BCD4"
-    ["green"]="#87B158"
-    ["red"]="#16a085"
-    ["blue"]="#57B8EC"
-    ["pink"]="#F06292"
-    ["indigo"]="#5C6BC0"
-    ["yellow"]="#F9BD30"
-    ["magenta"]="#CA71DF"
-    ["orange"]="#EE923A"
-    ["teal"]="#16A085"
-    ["carmine"]="#A30002"
-    ["violet"]="#7E57C2"
-    ["deeporange"]="#EB6637"
-)
+folder_file="$QUICKSHELL/data/matugen-folder-color"
+colors_json="$QUICKSHELL/data/matugen-colors.json"
+dist_py="$SCRIPT_DIR/py/dist.py"
+cache_file="$STATE_DIR/last-folder-color"
 
-dist() {
-    local a=$1 b=$2
-    python3 "$distpy" "$a" "$b"
-}
+command -v papirus-folders >/dev/null 2>&1 || exit 0
 
-base="$(<$file)"  
+if [[ -f "$folder_file" ]]; then
+  base="$(<"$folder_file")"
+elif [[ -f "$colors_json" ]]; then
+  base="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("primary", ""))' "$colors_json")"
+else
+  exit 0
+fi
 
-first=${COLORS["cyan"]}
-min=$(dist "$base" "$first")
-result="cyan"
+base="${base//[$'\r\n\t ']/}"
+[[ -n "$base" ]] || exit 0
 
-for name in "${!COLORS[@]}"; do
-    DIST=$(dist "$base" "${COLORS[$name]}")
-    if awk -v d="$DIST" -v m="$min" 'BEGIN {exit !(d < m)}'; then
-        min=$DIST
-        result="$name"
-    fi
-done
+available="$(papirus-folders -l 2>/dev/null | sed 's/^[[:space:]>]*//' | grep -v '^$' | paste -sd, - || true)"
 
+if [[ -n "$available" ]]; then
+  result="$(python3 "$dist_py" --closest "$base" --only "$available")"
+else
+  result="$(python3 "$dist_py" --closest "$base")"
+fi
+[[ -n "$result" ]] || exit 0
 
-appliquer_icon() { 
-  if command -v papirus-folders >/dev/null; then
-    papirus-folders -C "$result" 
-  fi
-}
+mkdir -p "$STATE_DIR"
+if [[ -f "$cache_file" ]] && [[ "$(<"$cache_file")" == "$result" ]]; then
+  exit 0
+fi
 
-appliquer_icon || echo "Error or papirus folder not installed"
+if papirus-folders -C "$result" >/dev/null; then
+  echo "$result" 
+  printf '%s' "$result" >"$cache_file"
+fi

@@ -12,6 +12,7 @@ import "./shared"
 
 PopupContent {
     id: root
+    padding: Utils.s(Tokens.spacing.medium)
     readonly property bool empty: rep.count < 1
     implicitWidth: !empty ? layout.implicitWidth : Utils.s(40)
     implicitHeight: !empty ? layout.implicitHeight : Utils.s(40)

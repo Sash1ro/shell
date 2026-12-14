@@ -1,25 +1,16 @@
 pragma Singleton
+
 import QtQuick
 import Quickshell
 import Quickshell.Io
-
 import qs.services
 
-//import qs.enums
-
 Singleton {
-
     signal init
 
     IpcHandler {
-        target: "shell"
-
         function lock(): void {
             Lock.lock();
-        }
-
-        function settings(): void {
-            GlobalState.settings = !GlobalState.settings;
         }
 
         function reload(): void {
@@ -29,21 +20,45 @@ Singleton {
         function hardReload(): void {
             Quickshell.reload(true);
         }
+
+        target: "session"
     }
 
     IpcHandler {
-        target: "settings"
+        function open(): void {
+            GlobalState.settings = !GlobalState.settings;
+        }
 
         function reset(): void {
             Cache.reset();
         }
+
+        target: "settings"
     }
 
     IpcHandler {
-        target: "wallpaper"
-
         function set(path: string): void {
             Ui.setWall(path);
         }
+
+        function switcher(): void {
+            const activeName = HyprlandService.getActiveScreenName();
+            const screen = Quickshell.screens.find(s => s.name === activeName) ?? Quickshell.screens[0];
+            if (screen)
+                ShellPopupService.toggle("wallpaper-switcher", screen);
+        }
+
+        target: "wallpaper"
+    }
+
+    IpcHandler {
+        function open(): void {
+            const activeName = HyprlandService.getActiveScreenName();
+            const screen = Quickshell.screens.find(s => s.name === activeName) ?? Quickshell.screens[0];
+            if (screen)
+                ShellPopupService.toggle("quick-launch", screen);
+        }
+
+        target: "launcher"
     }
 }

@@ -7,6 +7,7 @@ import Quickshell.Hyprland
 
 import qs.services
 import qs.config
+import qs.enums
 import qs.animations
 import qs.components
 
@@ -21,15 +22,15 @@ ShellSurface {
     required property PanelWindow bar
     readonly property bool present: PopupService.open && PopupService.screenName === targetScreen.name
 
-    property bool showBorder: false
+    property bool showBorder: true
     property bool showShadow: true
     property real gap: Utils.s(8)
     property real edgeMargin: Utils.s(8)
-    property real padding: Utils.s(10)
     property point barOrigin: Qt.point(0, 0)
     property int moveDuration: 300
     property real popDelay: 0.35
     property bool grabReady: false
+    property real popupRadius: Utils.s(Tokens.radius.normal)
 
     screen: targetScreen
     name: "popups"
@@ -44,7 +45,7 @@ ShellSurface {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: present ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: present ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     visible: true
     focusable: true
@@ -72,6 +73,7 @@ ShellSurface {
     readonly property var activeSlot: slots[PopupService.current] ?? null
     readonly property real contentW: activeSlot?.item?.implicitWidth ?? 0
     readonly property real contentH: activeSlot?.item?.implicitHeight ?? 0
+    readonly property real contentPadding: activeSlot?.item?.padding ?? 0
 
     property real lastW: 0
     property real lastH: 0
@@ -80,8 +82,8 @@ ShellSurface {
     onContentHChanged: if (contentH > 0)
         lastH = contentH
 
-    readonly property real targetW: Math.ceil((contentW > 0 ? contentW : lastW) + padding * 2)
-    readonly property real targetH: Math.ceil((contentH > 0 ? contentH : lastH) + padding * 2)
+    readonly property real targetW: Math.ceil((contentW > 0 ? contentW : lastW) + contentPadding * 2)
+    readonly property real targetH: Math.ceil((contentH > 0 ? contentH : lastH) + contentPadding * 2)
 
     property real targetX: 0
     property real targetY: 0
@@ -98,7 +100,7 @@ ShellSurface {
         const p = a.mapToItem(null, 0, 0);
         const cx = barOrigin.x + p.x + a.width / 2;
         targetX = Math.round(Math.max(edgeMargin, Math.min(screen.width - targetW - edgeMargin, cx - targetW / 2)));
-        targetY = Math.round(bar.position === "bottom" ? screen.height - (bar.barHeight + gap) - targetH : bar.barHeight + gap); //qmllint disable missing-property
+        targetY = Math.round(bar.position === BarPosition.Bottom ? screen.height - (Tokens.realBarSpace + gap) - targetH : Tokens.realBarSpace + gap); //qmllint disable missing-property
     }
 
     onPresentChanged: {
@@ -163,7 +165,7 @@ ShellSurface {
         width: win.targetW
         height: win.targetH
 
-        radius: Utils.s(Tokens.radius.small)
+        radius: win.popupRadius
         color: Colors.getBg()
         clip: true
 
@@ -172,7 +174,7 @@ ShellSurface {
         transformOrigin: Item.Top
 
         border {
-            width: Utils.s(win.showBorder ? 1 : 0)
+            width: win.showBorder ? 1 : 0
             color: Colors.outline_variant
         }
 
@@ -256,8 +258,8 @@ ShellSurface {
         required property string slotId
         readonly property bool isCurrent: PopupService.current === slotId
 
-        x: win.padding
-        y: win.padding
+        x: slot.item?.padding ?? 0
+        y: slot.item?.padding ?? 0
 
         active: true
         focus: isCurrent

@@ -1,11 +1,13 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
-import Quickshell.Services.Mpris
 
 Singleton {
     id: root
+
+    readonly property string api: "https://lrclib.net/api/search"
 
     property bool loading: false
     property string error: ""
@@ -13,9 +15,6 @@ Singleton {
     property string syncedLyrics: ""
     property string plainLyrics: ""
     property var lines: []
-
-    readonly property string api: "https://lrclib.net/api/search"
-
     property var _req: null
     property int _token: 0
     property string _key: ""

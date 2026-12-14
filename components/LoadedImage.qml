@@ -14,6 +14,8 @@ Item {
     property real iconSize: Tokens.iconSize.xxl //qmllint disable missing-property
     property bool showBg: true
     property bool rounded: false
+    property bool tinted: false
+    property color tint: Colors.primary
     property real radius: 0
     property bool fill: true
     property bool load: true
@@ -180,6 +182,9 @@ Item {
             blurEnabled: root.blur
             blur: root.blurAmount
             blurMax: root.blurMax
+
+            colorization: root.tinted ? 1 : 0
+            colorizationColor: root.tint
 
             maskEnabled: root.useMask
             maskSource: maskItem

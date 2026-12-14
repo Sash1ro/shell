@@ -29,8 +29,6 @@ BarWidget {
         line.moveTo(left + lineInset, left + it.width - lineInset);
     }
 
-    // Follow the active pill if its position or width changes
-    // (a neighbour appears/disappears, a name changes, ...)
     Connections {
         target: root.activeItem
         function onXChanged() {
@@ -48,7 +46,7 @@ BarWidget {
         Qt.callLater(() => root.ready = true);
     }
 
-    implicitHeight: Math.ceil(Config.innerBarSpace)
+    implicitHeight: Math.ceil(Cache.bar.height)
     implicitWidth: Math.ceil(pad * 2 + row.implicitWidth)
 
     SMArea {
@@ -90,7 +88,6 @@ BarWidget {
                 Component.onCompleted: if (isVisible)
                     root.activeItem = pill
 
-                // Fits the label, never narrower than a numeric slot
                 implicitWidth: Math.max(root.slot, Math.ceil(wname.implicitWidth) + root.textPad)
                 implicitHeight: root.height
                 width: implicitWidth

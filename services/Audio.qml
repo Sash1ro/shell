@@ -1,5 +1,6 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
@@ -16,10 +17,6 @@ Singleton {
     readonly property list<var> appInputs: Pipewire?.nodes?.values.filter(n => n.isStream && !n.isSink && n.audio) ?? null
     readonly property list<var> inputs: Pipewire?.nodes?.values.filter(n => !n.isStream && !n.isSink && n.audio) ?? null
     readonly property list<var> outputs: Pipewire?.nodes?.values.filter(n => !n.isStream && n.isSink && n.audio) ?? null
-
-    PwObjectTracker {
-        objects: [root.sink, root.source]
-    }
 
     function resolveTarget(target = null): PwNode {
         if (target !== null)
@@ -74,10 +71,15 @@ Singleton {
         root.sink.audio.volume -= step;
     }
 
+    PwObjectTracker {
+        objects: [root.sink, root.source]
+    }
+
     Connections {
-        target: root.sink?.audio ?? null
         function onVolumeChanged() {
             root.volume = root.sink?.audio.volume;
         }
+
+        target: root.sink?.audio ?? null
     }
 }

@@ -6,6 +6,6 @@ import Quickshell.Wayland
 PanelWindow { // qmllint disable uncreatable-type
     required property string name
 
-    WlrLayershell.namespace: `hyprlab-${name}`
+    WlrLayershell.namespace: `quickshell-${name}`
     color: "transparent"
 }

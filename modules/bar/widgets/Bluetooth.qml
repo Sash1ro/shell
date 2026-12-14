@@ -16,6 +16,6 @@ BarWidget {
     IconButton {
         id: icon
         icon: "bluetooth"
-        iconSize: Tokens.iconSize.semiBig
+        iconSize: Tokens.iconSize.normal
     }
 }

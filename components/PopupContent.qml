@@ -8,6 +8,7 @@ FocusScope {
     id: root
     required property bool isCurrent
     required property ShellScreen targetScreen
+    property real padding: 0
 
     focus: isCurrent
     onIsCurrentChanged: if (isCurrent)

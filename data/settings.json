@@ -1,10 +1,12 @@
 {
     "bar": {
         "autohide": false,
-        "cornerRadius": 30,
+        "cornerRadius": 20,
         "height": 38,
         "margins": 0,
         "pinnedTray": [
+            "discord",
+            "feishin_status_icon_1"
         ]
     },
     "display": {
@@ -15,16 +17,25 @@
         "scale": 1
     },
     "theme": {
-        "engine": 0,
+        "customColor": "#3c60d7",
         "mode": 2,
         "rounding": 17,
+        "schemeType": 0,
+        "sourceColorIndex": 0,
         "surface": {
             "alpha": 0.75,
             "blur": true,
             "borders": false,
             "transparency": true
         },
-        "wallpaper": "/home/sash1ro/.config/hyprlab/wallpapers/Abstract-Purple-Blue.jpg"
+        "tintTrayIcon": false,
+        "useWallColor": true,
+        "wallpaper": {
+            "folder": "/home/sash1ro/.config/hyprlab/wallpapers",
+            "path": "/home/sash1ro/.config/hyprlab/wallpapers/car.png",
+            "tinted": false,
+            "transition": 5
+        }
     },
     "user": {
         "avatar": ""

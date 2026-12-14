@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
-source "$HOME/.config/quickshell/scripts/sh/base.env"
-echo "Reloading services..."
+set -euo pipefail
 
-if pgrep -x cava >/dev/null; then
-    echo "Reloading Cava"
-    pkill -USR1 cava 2>/dev/null || pkill cava
-fi
+pkill -USR1 -x cava 2>/dev/null || true
+pkill -SIGUSR1 -x kitty 2>/dev/null || true
 
-#gtk
-echo "Reloading GTK"
-systemctl --user restart xdg-desktop-portal xdg-desktop-portal-gtk && echo "GTK reloaded" || echo "Error while reloading GTK"
-echo "For gtk4 apps, restart them to see any changes !"
+schema="org.gnome.desktop.interface"
+get() { gsettings get "$schema" "$1" | tr -d "'"; }
 
-if pgrep -x "nautilus" >/dev/null; then
-    echo "Reloading nautilus, closing all window"
-    nautilus -q && echo "Nautilus reloaded" || echo "Error while reloading Nautilus"
-fi
+toggle() {  # key, temporary value
+  local key="$1" tmp="$2" cur
+  cur="$(get "$key")"
+  [[ "$cur" == "$tmp" ]] && return 0
+  gsettings set "$schema" "$key" "$tmp"
+  sleep 0.15
+  gsettings set "$schema" "$key" "$cur"
+}
 
-#Kitty
-echo "Reloading Kitty"
-kill -SIGUSR1 $(pidof kitty) >/dev/null && echo "Kitty reloaded" || echo "Error while reloading Kitty"
+toggle icon-theme "hicolor"
+
+#killall -9 nautilus
+

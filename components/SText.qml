@@ -17,6 +17,7 @@ Text {
     color: alt ? Qt.alpha(Colors.on_surface_variant, Tokens.altOpacity) : Colors.on_background
     linkColor: Colors.primary
     renderType: Text.NativeRendering
+    textFormat: Text.PlainText
     topPadding: 0
     bottomPadding: 0
     leftPadding: 0
@@ -32,5 +33,4 @@ Text {
             "wdth": 100
         }
     }
-
 }

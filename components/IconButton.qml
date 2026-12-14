@@ -14,17 +14,29 @@ Rectangle {
     property real pressedRatio: 0.94
 
     property color rippleColor: Colors.on_surface_variant
-    property real hoverAlpha: 0
+    property real hoverAlpha: 0.1
 
-    color: Qt.alpha(rippleColor, marea.containsMouse ? hoverAlpha : 0.0)
+    color: Colors.transparent
     radius: height / 2
 
     implicitWidth: Utils.s(iconSize) + Utils.s(2)
     implicitHeight: Utils.s(iconSize) + Utils.s(2)
 
-    signal leftClicked
-    signal rightClicked
-    signal middleClicked
+    signal leftClicked(MouseEvent mouse)
+    signal rightClicked(MouseEvent mouse)
+    signal middleClicked(MouseEvent mouse)
+    signal wheelUp(WheelEvent wheel)
+    signal wheelDown(WheelEvent wheel)
+
+    Rectangle {
+        anchors.fill: parent
+        color: Qt.alpha(root.rippleColor, marea.containsMouse ? root.hoverAlpha : 0.0)
+        radius: height / 2
+
+        Behavior on color {
+            Tint {}
+        }
+    }
 
     Ripple {
         id: ripple
@@ -56,9 +68,11 @@ Rectangle {
         onReleased: ripple.release()
         onCanceled: ripple.release()
 
-        onLeftClicked: root.leftClicked()
-        onRightClicked: root.rightClicked()
-        onMiddleClicked: root.middleClicked()
+        onLeftClicked: m => root.leftClicked(m)
+        onRightClicked: m => root.rightClicked(m)
+        onMiddleClicked: m => root.middleClicked(m)
+        onWheelUp: m => root.wheelUp(m)
+        onWheelDown: m => root.wheelDown(m)
     }
 
     Behavior on color {

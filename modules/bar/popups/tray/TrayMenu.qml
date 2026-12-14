@@ -10,6 +10,7 @@ import qs.components
 
 PopupContent {
     id: root
+    padding: Utils.s(Tokens.spacing.small)
 
     readonly property color hoverColor: Qt.rgba(1, 1, 1, 0.08)
 
@@ -124,11 +125,14 @@ PopupContent {
             delegate: Item {
                 id: row
                 required property var modelData
+                required property int index
 
+                property bool isButton: radio.visible || check.visible
+
+                visible: !(modelData.isSeparator && (index === opener.children.values.length - 1 || index === 0))
                 Layout.fillWidth: true
                 Layout.preferredHeight: modelData.isSeparator ? Utils.s(5) : Utils.s(28)
                 Layout.preferredWidth: modelData.isSeparator ? 0 : Utils.s(16) + rowLayout.implicitWidth + (modelData.hasChildren ? Utils.s(22) : 0)
-
                 property bool shown: false
                 scale: shown ? 1 : 0.9
                 opacity: shown ? 1 : 0
@@ -148,7 +152,7 @@ PopupContent {
                     implicitWidth: parent.width - Utils.s(8)
                     implicitHeight: 0.24 * parent.height
                     radius: height / 2
-                    color: Colors.outline_variant
+                    color: Qt.darker(Colors.outline)
                     opacity: 1
                 }
 
@@ -182,13 +186,23 @@ PopupContent {
                         x: Utils.s(8)
                         spacing: Utils.s(8)
 
-                        // SText {
-                        //     visible: row.modelData.buttonType !== QsMenuButtonType.None
-                        //     width: visible ? Utils.s(14) : 0
-                        //     text: row.modelData.buttonType === QsMenuButtonType.RadioButton ? (row.modelData.checkState === Qt.Checked ? "●" : "○") : (row.modelData.checkState === Qt.Checked ? "☑" : "☐")
-                        //     color: root.fg
-                        //     font.pixelSize: Utils.s(12)
-                        // }
+                        TextIcon {
+                            id: check
+                            visible: row.modelData.buttonType === QsMenuButtonType.CheckBox
+                            Layout.preferredWidth: visible ? Utils.s(14) : 0
+                            Layout.rightMargin: Utils.s(Tokens.spacing.verySmall)
+                            text: row.modelData.checkState === Qt.Checked ? "check" : "check_indeterminate_small"
+                            color: Colors.primary
+                        }
+
+                        TextIcon {
+                            id: radio
+                            visible: row.modelData.buttonType === QsMenuButtonType.RadioButton
+                            Layout.preferredWidth: visible ? Utils.s(14) : 0
+                            Layout.rightMargin: Utils.s(Tokens.spacing.verySmall)
+                            text: row.modelData.checkState === Qt.Checked ? "radio_button_checked" : "radio_button_unchecked"
+                            color: Colors.primary
+                        }
 
                         Image {
                             visible: row.modelData.icon !== ""
@@ -228,7 +242,8 @@ PopupContent {
                                 root.push(row.modelData);
                             } else {
                                 row.modelData.triggered();
-                                PopupService.requestClose();
+                                if (!row.isButton)
+                                    PopupService.requestClose();
                             }
                         }
                     }

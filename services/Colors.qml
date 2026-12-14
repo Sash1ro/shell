@@ -1,25 +1,17 @@
 pragma Singleton
+
 import QtQuick
 import Quickshell
 import Quickshell.Io
-
 import qs.config
 import qs.services
 
 Singleton {
     id: root
 
-    function getBg(): color {
-        return bg;
-    }
-
-    function getRgb(color: color): string {
-        return `${color.r},${color.g},${color.b}`;
-    }
-
     property color transparent: "transparent"
-    property color bg: Qt.rgba(Colors.surface.r, Colors.surface.g, Colors.surface.b, Config.opacity)
-    property string filePath: Quickshell.env("HOME") + "/.config/matugen/output/qs/colors.json"
+    property color bg: Qt.rgba(Colors.surface.r, Colors.surface.g, Colors.surface.b, Tokens.targetOpacity)
+    property string filePath: Quickshell.env("HOME") + "/.config/quickshell/data/matugen-colors.json"
     property var jsonData: ({})
     property bool loaded: false
 
@@ -88,6 +80,7 @@ Singleton {
 
     property FileView _file: FileView {
         id: color
+
         path: Qt.resolvedUrl(root.filePath)
         watchChanges: true
         onFileChanged: reload()
@@ -98,6 +91,20 @@ Singleton {
         }
     }
 
+    signal updated
+
+    function getBg(): color {
+        return bg;
+    }
+
+    function getRgb(color: color): string {
+        return `${color.r},${color.g},${color.b}`;
+    }
+
+    function reload(): void {
+        color.reload();
+    }
+
     function update(colors: var) {
         Logger.info("UI", "Loading json colors");
         try {
@@ -106,6 +113,7 @@ Singleton {
             Logger.error("UI", `Failed to load colors : ${e}`);
         } finally {
             root.loaded = true;
+            root.updated();
         }
     }
 }
