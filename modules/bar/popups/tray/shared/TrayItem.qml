@@ -6,6 +6,7 @@ import Quickshell
 import qs.animations
 import qs.components
 import qs.services
+import qs.enums
 import Quickshell.Services.SystemTray
 
 Item {
@@ -27,7 +28,7 @@ Item {
             return;
 
         const anchorItem = insidePopup ? PopupService.anchor : trayItem;
-        PopupService.toggle("trayMenu", anchorItem, targetScreen, {
+        PopupService.toggle(PopupId.TrayMenu, anchorItem, targetScreen, {
             item: modelData
         });
     }

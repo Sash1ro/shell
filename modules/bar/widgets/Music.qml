@@ -1,11 +1,13 @@
 pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Services.Mpris
-import qs.services
-import qs.components
 import qs.animations
+import qs.components
 import qs.config
+import qs.enums
+import qs.services
+import Quickshell.Services.Mpris
 
 BarWidget {
     id: root
@@ -33,33 +35,38 @@ BarWidget {
         shownArt = art;
     }
 
+    function syncCava(): void {
+        Cava.setActive("music-bar", root.visible && root.layout === Music.Visualizer);
+    }
+
     visible: !noMedia
     implicitHeight: Math.ceil(rlayout.implicitHeight + Utils.s(5))
     implicitWidth: Math.ceil(rlayout.implicitWidth)
 
     Component.onCompleted: {
         sync();
-
-        if (root.layout === Music.Visualizer) {
-            Cava.start();
-        }
+        syncCava();
     }
+    onVisibleChanged: syncCava()
+    onLayoutChanged: syncCava()
 
     onSongChanged: swap.restart()
 
     SwapTransition {
         id: swap
+
         drift: Utils.s(4)
         onCommit: root.sync()
     }
 
     SMArea {
         onLeftClicked: if (!root.noMedia)
-            PopupService.toggle("music", root, root.targetScreen)
+            PopupService.toggle(PopupId.Music, root, root.targetScreen)
     }
 
     RowLayout {
         id: rlayout
+
         anchors.left: parent.left
         anchors.leftMargin: Utils.s(2)
         anchors.verticalCenter: parent.verticalCenter

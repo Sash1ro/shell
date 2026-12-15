@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 import qs.components
+import qs.enums
 import qs.animations
 
 import qs.config
@@ -17,7 +18,7 @@ BarWidget {
     implicitWidth: Math.ceil(layout.implicitWidth)
 
     readonly property list<SystemTrayItem> trays: SysTray.trays
-    property bool open: PopupService.isOpen("tray")
+    property bool open: PopupService.isOpen(PopupId.Tray)
 
     property bool droppingMode: false
     property real dropProgress: droppingMode ? 1 : 0
@@ -51,7 +52,7 @@ BarWidget {
                 targetScreen: root.targetScreen
                 implicitHeight: Utils.s(18)
                 implicitWidth: Utils.s(18)
-                onDraggingChanged: PopupService.show("tray", root, root.targetScreen)
+                onDraggingChanged: PopupService.show(PopupId.Tray, root, root.targetScreen)
             }
         }
 
@@ -62,7 +63,7 @@ BarWidget {
             rotation: root.open ? 180 : 0
             iconSize: Tokens.iconSize.normal //qmllint disable missing-property
             onLeftClicked: () => {
-                PopupService.toggle("tray", root, root.targetScreen);
+                PopupService.toggle(PopupId.Tray, root, root.targetScreen);
             }
 
             Behavior on rotation {

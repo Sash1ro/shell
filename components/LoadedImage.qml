@@ -19,6 +19,7 @@ Item {
     property real radius: 0
     property bool fill: true
     property bool load: true
+    property bool cacheImage: false
     property real imgScale: 1
     property bool crossfade: true
     property bool blur: false
@@ -35,8 +36,8 @@ Item {
     readonly property bool hasImage: loader.item ? loader.item.ready : false //qmllint disable missing-property
     readonly property bool showPlaceholder: load && (frontSource === "" || imgStatus === Image.Error)
     readonly property bool useMask: rounded && radius > 0
-    readonly property bool useLayer: useMask || blur
-    readonly property var qSize: Qt.size(width * Screen.devicePixelRatio, height * Screen.devicePixelRatio)
+    readonly property bool useLayer: useMask || blur || tinted
+    property size qSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
     property string frontSource: ""
     property string backSource: ""
     property bool armed: false
@@ -84,6 +85,7 @@ Item {
 
     Loader {
         id: loader
+
         anchors.fill: parent
 
         active: root.load || opacity > 0
@@ -91,15 +93,17 @@ Item {
 
         Behavior on opacity {
             enabled: !root.load
+
             Fade {}
         }
 
         sourceComponent: Item {
             id: stack
+
             anchors.fill: parent
             layer.enabled: root.useLayer
             layer.smooth: true
-            layer.effect: fx
+            layer.effect: root.useLayer ? fx : null
 
             readonly property int status: root.gif ? anim.status : still.status
             readonly property real progress: root.gif ? anim.progress : still.progress
@@ -108,12 +112,12 @@ Item {
 
             Image {
                 id: back
+
                 anchors.fill: parent
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
-                cache: true
-                mipmap: true
-                visible: status === Image.Ready
+                cache: root.cacheImage
+                visible: root.backSource !== "" && status === Image.Ready
                 source: root.backSource
                 sourceSize: root.qSize
                 scale: root.imgScale
@@ -122,11 +126,11 @@ Item {
 
             Image {
                 id: still
+
                 anchors.fill: parent
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
-                cache: true
-                mipmap: true
+                cache: root.cacheImage
                 source: root.gif ? "" : root.frontSource
                 sourceSize: root.qSize
                 transformOrigin: Item.Center
@@ -146,10 +150,11 @@ Item {
 
             AnimatedImage {
                 id: anim
+
                 anchors.fill: parent
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
-                cache: true
+                cache: root.cacheImage
                 source: root.gif ? root.frontSource : ""
                 sourceSize: root.qSize
                 transformOrigin: Item.Center
@@ -193,10 +198,12 @@ Item {
 
             Item {
                 id: maskItem
+
                 width: root.width
                 height: root.height
-                layer.enabled: true
+                layer.enabled: root.useMask
                 visible: false
+
                 Rectangle {
                     anchors.fill: parent
                     radius: root.radius

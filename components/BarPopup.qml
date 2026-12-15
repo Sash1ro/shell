@@ -1,19 +1,18 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import Quickshell
-import Quickshell.Wayland
 import Quickshell.Hyprland
-
-import qs.services
-import qs.config
-import qs.enums
+import Quickshell.Wayland
 import qs.animations
 import qs.components
-
-import qs.modules.bar.popups.tray
-import qs.modules.bar.popups.media
+import qs.config
+import qs.enums
+import qs.services
 import qs.modules.bar.popups
+import qs.modules.bar.popups.media
+import qs.modules.bar.popups.tray
 
 ShellSurface {
     id: win
@@ -32,58 +31,21 @@ ShellSurface {
     property bool grabReady: false
     property real popupRadius: Utils.s(Tokens.radius.normal)
 
-    screen: targetScreen
-    name: "popups"
+    property bool switching: false
+    property int shownId: PopupId.None
 
-    anchors {
-        top: true
-        bottom: true
-        left: true
-        right: true
-    }
+    readonly property var slotList: [calSlot, musicSlot, traySlot, trayMenuSlot, lyricsSlot]
 
-    color: "transparent"
-    exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: present ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-
-    visible: true
-    focusable: true
-
-    Item {
-        id: maskItem
-        x: card.x
-        y: card.y
-        width: card.opacity > 0 ? card.width : 0
-        height: card.opacity > 0 ? card.height : 0
-    }
-
-    mask: Region {
-        item: maskItem
-    }
-
-    readonly property var slots: ({
-            music: musicSlot,
-            lyrics: lyricsSlot,
-            calendar: calSlot,
-            tray: traySlot,
-            trayMenu: trayMenuSlot
-        })
-
-    readonly property var activeSlot: slots[PopupService.current] ?? null
+    readonly property Slot activeSlot: slotList.find(s => s.slotId === shownId) ?? null
     readonly property real contentW: activeSlot?.item?.implicitWidth ?? 0
     readonly property real contentH: activeSlot?.item?.implicitHeight ?? 0
     readonly property real contentPadding: activeSlot?.item?.padding ?? 0
 
     property real lastW: 0
     property real lastH: 0
-    onContentWChanged: if (contentW > 0)
-        lastW = contentW
-    onContentHChanged: if (contentH > 0)
-        lastH = contentH
 
-    readonly property real targetW: Math.ceil((contentW > 0 ? contentW : lastW) + contentPadding * 2)
-    readonly property real targetH: Math.ceil((contentH > 0 ? contentH : lastH) + contentPadding * 2)
+    property real targetW: 0
+    property real targetH: 0
 
     property real targetX: 0
     property real targetY: 0
@@ -93,29 +55,89 @@ ShellSurface {
         if (!a && !present)
             return;
         if (!a) {
-            targetX = (screen.width / 2) - (targetW / 2);
-            targetY = (screen.height / 2) - (targetH / 2);
+            targetX = (screen.width - targetW) * 0.5;
+            targetY = (screen.height - targetH) * 0.5;
             return;
         }
         const p = a.mapToItem(null, 0, 0);
-        const cx = barOrigin.x + p.x + a.width / 2;
-        targetX = Math.round(Math.max(edgeMargin, Math.min(screen.width - targetW - edgeMargin, cx - targetW / 2)));
-        targetY = Math.round(bar.position === BarPosition.Bottom ? screen.height - (Tokens.realBarSpace + gap) - targetH : Tokens.realBarSpace + gap); //qmllint disable missing-property
+        const cx = barOrigin.x + p.x + a.width * 0.5;
+        targetX = Math.round(Math.max(edgeMargin, Math.min(screen.width - targetW - edgeMargin, cx - targetW * 0.5)));
+        targetY = Math.round(bar.position === BarPosition.Bottom ? screen.height - (Tokens.realBarSpace + gap) - targetH : Tokens.realBarSpace + gap);
     }
 
+    screen: targetScreen
+    name: "popups"
+
+    color: "transparent"
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: present ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
+    visible: true
+    focusable: true
+
+    onTargetWChanged: if (present)
+        reposition()
+    onTargetHChanged: if (present)
+        reposition()
+
+    onContentWChanged: if (contentW > 0)
+        lastW = contentW
+    onContentHChanged: if (contentH > 0)
+        lastH = contentH
+
     onPresentChanged: {
-        reposition();
         if (present) {
+            switching = false;
+            reposition();
             Qt.callLater(() => win.activeSlot?.forceActiveFocus());
             grabDelay.restart();
         } else {
+            switching = false;
             grabDelay.stop();
             grabReady = false;
         }
     }
 
+    mask: Region {
+        item: maskItem
+    }
+
+    anchors {
+        top: true
+        bottom: true
+        left: true
+        right: true
+    }
+
+    Item {
+        id: maskItem
+
+        x: card.x
+        y: card.y
+        width: win.present ? card.width : 0
+        height: win.present ? card.height : 0
+    }
+
+    Binding {
+        target: win
+        property: "targetW"
+        value: Math.ceil((win.contentW > 0 ? win.contentW : win.lastW) + win.contentPadding * 2)
+        when: win.present
+        restoreMode: Binding.RestoreNone
+    }
+
+    Binding {
+        target: win
+        property: "targetH"
+        value: Math.ceil((win.contentH > 0 ? win.contentH : win.lastH) + win.contentPadding * 2)
+        when: win.present
+        restoreMode: Binding.RestoreNone
+    }
+
     Timer {
         id: grabDelay
+
         interval: 30
         repeat: false
         onTriggered: {
@@ -126,18 +148,31 @@ ShellSurface {
         }
     }
 
-    onTargetWChanged: reposition()
-    onTargetHChanged: reposition()
+    Connections {
+        function onCurrentChanged() {
+            if (PopupService.current === PopupId.None)
+                return;
+            win.switching = win.present && win.grabReady && win.shownId !== PopupId.None && win.shownId !== PopupService.current;
+            win.shownId = PopupService.current;
+        }
+
+        target: PopupService
+    }
 
     Connections {
-        target: PopupService
         function onShown() {
+            if (win.grabReady)
+                win.switching = true;
             win.reposition();
         }
+
+        target: PopupService
+        enabled: win.present
     }
 
     HyprlandFocusGrab {
         id: grab
+
         windows: [win, win.bar]
         active: win.grabReady
         onCleared: PopupService.requestClose()
@@ -145,7 +180,8 @@ ShellSurface {
 
     ShadowBox {
         id: shadowBox
-        visible: win.showShadow
+
+        visible: win.showShadow && card.opacity > 0
         radius: card.radius
         x: card.x
         y: card.y
@@ -157,97 +193,126 @@ ShellSurface {
 
     Rectangle {
         id: card
-        readonly property bool moving: win.present && opacity > 0.5
 
         x: win.targetX
         y: win.targetY
-
         width: win.targetW
         height: win.targetH
 
         radius: win.popupRadius
         color: Colors.getBg()
-        clip: true
 
         opacity: win.present ? 1 : 0
         scale: win.present ? 1 : 0.9
         transformOrigin: Item.Top
 
-        border {
-            width: win.showBorder ? 1 : 0
-            color: Colors.outline_variant
+        Rectangle {
+            id: clipMask
+
+            anchors.fill: parent
+            radius: card.radius
+            visible: false
+            layer.enabled: true
         }
 
-        Slot {
-            id: calSlot
-            slotId: "calendar"
-            sourceComponent: CalendarP {
-                isCurrent: calSlot.isCurrent
-                targetScreen: win.targetScreen
+        Item {
+            id: clipper
+
+            anchors.fill: parent
+
+            layer.enabled: card.opacity > 0
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: clipMask
+            }
+
+            Slot {
+                id: calSlot
+
+                slotId: PopupId.Calendar
+                sourceComponent: CalendarP {
+                    isCurrent: calSlot.isCurrent
+                    targetScreen: win.targetScreen
+                }
+            }
+
+            Slot {
+                id: musicSlot
+
+                slotId: PopupId.Music
+                sourceComponent: MiniPlayer {
+                    isCurrent: musicSlot.isCurrent
+                    targetScreen: win.targetScreen
+                }
+            }
+
+            Slot {
+                id: traySlot
+
+                slotId: PopupId.Tray
+                sourceComponent: TrayGrid {
+                    isCurrent: traySlot.isCurrent
+                    targetScreen: win.targetScreen
+                }
+            }
+
+            Slot {
+                id: trayMenuSlot
+
+                slotId: PopupId.TrayMenu
+                sourceComponent: TrayMenu {
+                    isCurrent: trayMenuSlot.isCurrent
+                    targetScreen: win.targetScreen
+                }
+            }
+
+            Slot {
+                id: lyricsSlot
+
+                slotId: PopupId.Lyrics
+                sourceComponent: LyricsPlayer {
+                    isCurrent: lyricsSlot.isCurrent
+                    targetScreen: win.targetScreen
+                }
             }
         }
 
-        Slot {
-            id: musicSlot
-            slotId: "music"
-            sourceComponent: MiniPlayer {
-                isCurrent: musicSlot.isCurrent
-                targetScreen: win.targetScreen
-            }
-        }
+        Rectangle {
+            anchors.fill: parent
+            radius: card.radius
+            color: "transparent"
 
-        Slot {
-            id: traySlot
-            slotId: "tray"
-            sourceComponent: TrayGrid {
-                isCurrent: traySlot.isCurrent
-                targetScreen: win.targetScreen
-            }
-        }
-
-        Slot {
-            id: trayMenuSlot
-            slotId: "trayMenu"
-            sourceComponent: TrayMenu {
-                isCurrent: trayMenuSlot.isCurrent
-                targetScreen: win.targetScreen
-            }
-        }
-
-        Slot {
-            id: lyricsSlot
-            slotId: "lyrics"
-            sourceComponent: LyricsPlayer {
-                isCurrent: lyricsSlot.isCurrent
-                targetScreen: win.targetScreen
+            border {
+                width: win.showBorder ? 1 : 0
+                color: Colors.outline_variant
             }
         }
 
         Behavior on opacity {
             Fade {}
         }
-
         Behavior on scale {
             Pop {}
         }
 
         Behavior on x {
-            enabled: card.moving
+            enabled: win.switching
+
             Reposition {}
         }
-
         Behavior on y {
-            enabled: card.moving
+            enabled: win.switching
+
             Reposition {}
         }
-
         Behavior on width {
-            enabled: card.moving
+            enabled: win.switching
+
             Resize {}
         }
-
         Behavior on height {
-            enabled: card.moving
+            enabled: win.switching
+
             Resize {}
         }
     }
@@ -255,8 +320,9 @@ ShellSurface {
     component Slot: Loader {
         id: slot
 
-        required property string slotId
-        readonly property bool isCurrent: PopupService.current === slotId
+        required property int slotId
+        readonly property bool isCurrent: win.shownId === slotId
+        readonly property bool isCurrentlyOpen: isCurrent && PopupService.open
 
         x: slot.item?.padding ?? 0
         y: slot.item?.padding ?? 0
@@ -267,13 +333,14 @@ ShellSurface {
         asynchronous: false
         transformOrigin: Item.Center
         clip: false
+
         onIsCurrentChanged: {
             pop.stop();
             if (!isCurrent)
                 return;
             if (win.present)
                 Qt.callLater(() => slot.forceActiveFocus());
-            if (card.moving) {
+            if (win.switching) {
                 opacity = 0;
                 scale = 0.8;
                 pop.start();

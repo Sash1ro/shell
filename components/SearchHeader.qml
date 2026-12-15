@@ -17,16 +17,16 @@ ColumnLayout {
     signal accepted
     signal keyPressed(var event)
 
-    spacing: 0
-
     function focusInput() {
         field.forceActiveFocus();
     }
 
+    spacing: 0
     Component.onCompleted: field.forceActiveFocus()
 
     RowLayout {
         id: topBar
+
         Layout.fillWidth: true
         Layout.preferredHeight: Utils.s(30)
         Layout.bottomMargin: Utils.s(Tokens.spacing.verySmall)
@@ -46,6 +46,7 @@ ColumnLayout {
 
             STextInput {
                 id: field
+
                 Layout.fillWidth: true
                 placeholder: root.placeholder
                 focus: true

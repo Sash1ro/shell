@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
-
 import qs.services
 import qs.config
 import qs.components
@@ -12,6 +11,7 @@ import qs.animations
 
 Item {
     id: root
+
     required property Context context
     required property ShellScreen targetScreen
     required property bool lockStatus
@@ -21,23 +21,27 @@ Item {
         root.context.unlock();
     }
 
-    HoverHandler {
-        id: hover
-    }
-
     Component.onCompleted: Qt.callLater(() => {
         bg.scale = 1.2;
         content.opacity = 1;
     })
 
-    Image {
-        id: bg
-        anchors.fill: parent
-        source: Cache.theme.wallpaper.path //qmllint disable missing-property
-        scale: 1
+    HoverHandler {
+        id: hover
+    }
 
-        Behavior on scale {
-            Pop {}
+    Loader {
+        active: Lock.locked
+        anchors.fill: parent
+
+        Image {
+            id: bg
+
+            source: Cache.theme.wallpaper.path  //qmllint disable missing-property
+            sourceSize: Qt.size(root.targetScreen.width, root.targetScreen.height)
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            cache: false
         }
     }
 
@@ -46,7 +50,8 @@ Item {
 
         anchors.fill: parent
         source: bg
-        blurEnabled: true
+        visible: Lock.locked && bg.status === Image.Ready
+        blurEnabled: visible
         blur: 1
         blurMax: 64
 
@@ -59,6 +64,7 @@ Item {
 
     Item {
         id: content
+
         anchors.fill: parent
         opacity: 0
         visible: hover.hovered
@@ -106,6 +112,7 @@ Item {
 
             SText {
                 id: clock
+
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Time.time
                 size: 85
@@ -113,6 +120,7 @@ Item {
 
             SText {
                 id: date
+
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Time.date
                 size: 25
@@ -140,23 +148,26 @@ Item {
 
             RowLayout {
                 id: loginrow
+
                 anchors.centerIn: parent
                 spacing: 20
 
                 LoadedImage {
                     id: imageLoader
+
                     fill: false
                     Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                     Layout.preferredHeight: 60
                     Layout.preferredWidth: 60
                     imgSource: Cache.display.user.avatar
-
+                    load: Lock.locked
                     radius: height / 2
                     rounded: true
                 }
 
                 Rectangle {
                     id: rectcontent
+
                     Layout.alignment: Qt.AlignHCenter
                     implicitHeight: textRow.implicitHeight + 8 * 2
                     implicitWidth: textRow.implicitWidth + 8 * 2
@@ -165,12 +176,14 @@ Item {
 
                     RowLayout {
                         id: textRow
+
                         anchors.centerIn: parent
                         anchors.margins: 10
                         spacing: 8
 
                         TextIcon {
                             id: lockIcon
+
                             Layout.alignment: Qt.AlignCenter
                             text: root.context.unlocking ? "lock_open" : "lock"
                         }

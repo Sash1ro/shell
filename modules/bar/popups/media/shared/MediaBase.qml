@@ -2,24 +2,28 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls
+import qs.components
 import qs.config
 import qs.services
-import qs.components
 
 PopupContent {
     id: root
-    padding: Utils.s(Tokens.spacing.normal)
 
     property real pageWidth: Utils.s(250)
     property real pageSpacing: Utils.s(Tokens.spacing.normal) //qmllint disable missing-property
     property Component pageDelegate
     readonly property alias currentIndex: layout.currentIndex
-
+ 
+    padding: Utils.s(Tokens.spacing.normal) //qmllint disable missing-property
     implicitWidth: Math.ceil(layout.implicitWidth)
     implicitHeight: Math.ceil(layout.implicitHeight + indic.height)
 
     SwipeView {
         id: layout
+
+        function getCurrentIndex(): int {
+            return rep.model.indexOf(Media.currentPlayer ?? 0);
+        }
 
         clip: true
         spacing: root.pageSpacing
@@ -28,12 +32,9 @@ PopupContent {
         implicitHeight: currentItem ? currentItem.implicitHeight : 0
         currentIndex: getCurrentIndex()
 
-        function getCurrentIndex(): int {
-            return rep.model.indexOf(Media.currentPlayer ?? 0);
-        }
-
         Repeater {
             id: rep
+
             model: Media.getPlayers() ?? []
             delegate: root.pageDelegate
         }
@@ -41,6 +42,7 @@ PopupContent {
 
     SPageIndicator {
         id: indic
+
         current: layout.currentIndex
         length: layout.count
         anchors.bottom: parent.bottom

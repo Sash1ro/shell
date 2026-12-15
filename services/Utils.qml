@@ -1,4 +1,5 @@
 pragma Singleton
+
 import QtQuick
 import Quickshell
 
@@ -7,8 +8,12 @@ Singleton {
         return Math.ceil(v * Cache.display.scale); //qmllint disable missing-property
     }
 
-    function getCenterCoord(item: Item): point {
-        return item.mapToItem(null, item.width / 2, item.height / 2);
+    function isImage(path) {
+        if (!path || typeof path !== "string")
+            return false;
+
+        const cleanPath = path.split(/[?#]/)[0];
+        return /\.(jpg|jpeg|png|gif|webp|svg|bmp|ico|tiff|heic)$/i.test(cleanPath);
     }
 
     function numberToKanji(input): string {

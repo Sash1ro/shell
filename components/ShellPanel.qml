@@ -1,10 +1,9 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-
-import qs.services
 import qs.config
 import qs.enums
+import qs.services
 
 // Registers popup content with the shared ShellPopupHost. This is not a window.
 Item {
@@ -27,6 +26,6 @@ Item {
     height: 0
     visible: false
 
-    Component.onCompleted: ShellPopupService.registerPopup(root.popupId, root)
-    Component.onDestruction: ShellPopupService.unregisterPopup(root.popupId, root)
+    Component.onCompleted: PanelService.registerPopup(root.popupId, root)
+    Component.onDestruction: PanelService.unregisterPopup(root.popupId, root)
 }

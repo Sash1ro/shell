@@ -11,11 +11,13 @@ BarWidget {
     id: root
 
     property double iconSize: Utils.s(24)
+    
     implicitHeight: iconSize
     implicitWidth: iconSize
 
     Image {
         id: icon
+
         anchors.fill: parent
         sourceSize: Qt.size(root.iconSize, root.iconSize)
 

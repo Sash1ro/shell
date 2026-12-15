@@ -11,7 +11,8 @@ import qs.enums
 
 ShellPanel {
     id: root
-    popupId: "wallpaper-switcher"
+
+    popupId: PopupId.WallSwitcher
     alignment: PanelPosition.Bottom
     padding: Utils.s(Tokens.spacing.big)
 
@@ -44,11 +45,13 @@ ShellPanel {
 
             ColumnLayout {
                 id: layout
+
                 anchors.fill: parent
                 spacing: 0
 
                 SearchHeader {
                     id: header
+
                     Layout.fillWidth: true
                     icon: "wallpaper"
                     placeholder: qsTr("Search wallpaper")
@@ -57,6 +60,8 @@ ShellPanel {
 
                     Row {
                         id: palettes
+
+                        visible: Cache.theme.useWallColor
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                         spacing: Utils.s(Tokens.spacing.small)
                         clip: true
@@ -71,6 +76,7 @@ ShellPanel {
 
                             Item {
                                 id: swatch
+
                                 required property int index
                                 required property string modelData
 
@@ -109,6 +115,7 @@ ShellPanel {
 
                 SelectionGrid {
                     id: grid
+
                     values: scope.filtered
                     columns: 4
                     visibleRows: 3
@@ -144,6 +151,7 @@ ShellPanel {
 
                             TextIcon {
                                 id: imgStateIcon
+
                                 anchors.centerIn: parent
                                 color: Colors.on_surface_variant
                                 text: "hourglass_empty"
@@ -158,6 +166,7 @@ ShellPanel {
 
                         LoadedImage {
                             id: img
+
                             load: true
                             imgSource: cell.modelData
                             fill: false
@@ -190,6 +199,7 @@ ShellPanel {
 
                                 TextIcon {
                                     id: selectedIcon
+
                                     anchors.centerIn: parent
                                     color: Colors.on_primary
                                     text: "check"
@@ -212,6 +222,7 @@ ShellPanel {
 
                         TextIcon {
                             id: stateIcon
+
                             anchors.verticalCenter: parent.verticalCenter
                             color: Colors.on_surface_variant
                             text: Session.wallpapersScanned ? "sentiment_dissatisfied" : "hourglass_empty"

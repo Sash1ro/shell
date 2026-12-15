@@ -17,7 +17,7 @@ Scope {
         delegate: PanelWindow {
             id: root
 
-            required property var modelData
+            required property ShellScreen modelData
             property bool tinted: Cache.theme.wallpaper.tinted
             property real tintAmount: tinted ? 0.8 : 0
             property int transition: Cache.theme.wallpaper.transition
@@ -53,6 +53,7 @@ Scope {
 
                         TextIcon {
                             id: loadingIcon
+
                             anchors.verticalCenter: parent.verticalCenter
                             size: 60
                             text: stage.back.status === Image.Error ? "broken_image" : "refresh"
@@ -92,20 +93,23 @@ Scope {
                 onPathChanged: load()
                 Component.onCompleted: load()
 
-                function load() {
+                function load(): void {
+                    if (!path)
+                        return;
                     if (animating)
                         settle();
                     back.source = "";
                     back.source = path;
                 }
 
-                function settle() {
+                function settle(): void {
                     front.finish();
                     back.hide();
+                    back.source = "";
                     animating = false;
                 }
 
-                function reveal() {
+                function reveal(): void {
                     const incoming = back;
                     const outgoing = front;
                     outgoing.z = 0;
@@ -116,14 +120,16 @@ Scope {
                     incoming.show();
                 }
 
-                function done() {
+                function done(): void {
                     animating = false;
                     back.hide();
+                    back.source = "";
                 }
 
                 WallLayer {
                     id: layerA
-                    targetSize: Qt.size(root.width, root.height)
+
+                    targetSize: Qt.size(root.screen.width, root.screen.height)
                     transition: root.transition
                     onLoaded: {
                         if (stage.back === layerA)
@@ -137,7 +143,8 @@ Scope {
 
                 WallLayer {
                     id: layerB
-                    targetSize: Qt.size(root.width, root.height)
+
+                    targetSize: Qt.size(root.screen.width, root.screen.height)
                     transition: root.transition
                     onLoaded: {
                         if (stage.back === layerB)

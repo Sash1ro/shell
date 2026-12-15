@@ -7,7 +7,9 @@ import qs.services
 Singleton {
     id: root
 
-    readonly property date clockDate: clock.date
+    property bool ready: false
+
+    readonly property date clockDate: ready ? clock.date : null
     readonly property string all: Utils.dateToString(clockDate, "ddd dd MMM hh:mm")
     readonly property string date: Utils.dateToString(clockDate, "ddd dd MMM")
     readonly property string fullDate: Utils.dateToString(clockDate, "ddd, dd MMM yy")
@@ -23,6 +25,7 @@ Singleton {
     SystemClock {
         id: clock
 
+        Component.onCompleted: root.ready = true
         precision: SystemClock.Seconds
     }
 }

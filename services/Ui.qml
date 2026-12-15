@@ -22,7 +22,8 @@ Singleton {
         if (_initialized || !depsReady)
             return;
         _initialized = true;
-        loadSourceColors();
+        if (Cache.theme.useWallColor)
+            loadSourceColors();
     }
 
     function loadSourceColors(): void {
@@ -48,7 +49,7 @@ Singleton {
         const bg = Colors.background;
         const linear = value => value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
         const luminance = 0.2126 * linear(bg.r) + 0.7152 * linear(bg.g) + 0.0722 * linear(bg.b);
-        const scheme = Cache.theme.mode === Mode.Light ? "prefer-light" : Cache.theme.mode === Mode.Dark ? "prefer-dark" : luminance > 0.5 ? "prefer-light" : "prefer-dark";
+        const scheme = Cache.theme.mode === Matugen.Light ? "prefer-light" : Cache.theme.mode === Matugen.Dark ? "prefer-dark" : luminance > 0.5 ? "prefer-light" : "prefer-dark";
         gtkColorScheme.exec(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", scheme]);
     }
 
@@ -62,8 +63,11 @@ Singleton {
                 resolve: resolve,
                 reject: reject
             };
-
-            matugen.exec(["matugen", "image", Cache.theme.wallpaper.path, "-m", Mode.toString(Cache.theme.mode), "--source-color-index", `${Cache.theme.sourceColorIndex}`, "--type", Mode.typeToString(Cache.theme.schemeType), "--config", Quickshell.env("HOME") + "/.config/matugen/config.toml"]); //qmllint disable missing-property
+            if (Cache.theme.useWallColor)
+                matugen.exec(["matugen", "image", Cache.theme.wallpaper.path, "-m", Matugen.toString(Cache.theme.mode), "--source-color-index", `${Cache.theme.sourceColorIndex}`, "--type", Matugen.typeToString(Cache.theme.schemeType), "--config", Quickshell.env("HOME") + "/.config/matugen/config.toml"]);
+            else
+                //qmllint disable missing-property
+                matugen.exec(["matugen", "color", "hex", Cache.theme.customColor, "-m", Matugen.toString(Cache.theme.mode), "--type", Matugen.typeToString(Cache.theme.schemeType), "--config", Quickshell.env("HOME") + "/.config/matugen/config.toml"]);
         });
     }
 
@@ -97,6 +101,15 @@ Singleton {
         }
 
         target: Cache.theme.wallpaper
+    }
+
+    Connections {
+        function onCustomColorChanged(): void {
+            if (!Cache.theme.useWallColor)
+                root.updateTheme();
+        }
+
+        target: Cache.theme
     }
 
     Process {

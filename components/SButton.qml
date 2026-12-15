@@ -1,11 +1,11 @@
 pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
-
-import qs.config
-import qs.services
 import qs.animations
 import qs.components
+import qs.config
+import qs.services
 
 Rectangle {
     id: root
@@ -61,6 +61,7 @@ Rectangle {
 
     RowLayout {
         id: content
+
         anchors.centerIn: parent
         spacing: Utils.s(4)
 
@@ -88,6 +89,7 @@ Rectangle {
 
     SMArea {
         id: area
+
         anchors.fill: parent
         onClicked: mouse => root.click(mouse)
     }

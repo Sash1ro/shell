@@ -12,6 +12,7 @@ Singleton {
     property alias bar: json.bar
     property alias theme: json.theme
     property alias display: json.display
+
     property alias _file: settingsView
 
     property var _saveResolve: null
@@ -110,12 +111,12 @@ Singleton {
             }
 
             property JsonObject theme: JsonObject {
-                property int mode: Mode.Dark
+                property int mode: Matugen.Dark
                 property int sourceColorIndex: 0
                 property bool useWallColor: true
                 property bool tintTrayIcon: false
                 property color customColor: "#3C60D7"
-                property int schemeType: Mode.TonalSpot
+                property int schemeType: Matugen.TonalSpot
                 property real rounding: 17
                 property JsonObject wallpaper: JsonObject {
                     property int transition: WallpaperTransition.Curtain

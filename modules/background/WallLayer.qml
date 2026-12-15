@@ -25,21 +25,21 @@ Item {
 
     width: (isWipe || isCurtain) ? targetSize.width * progress : targetSize.width
     height: targetSize.height
-    x: isSlide ? (1 - progress) * targetSize.width : isCurtain ? (targetSize.width - width) / 2 : 0
+    x: isSlide ? (1 - progress) * targetSize.width : isCurtain ? (targetSize.width - width) * 0.5 : 0
     clip: isWipe || isCurtain
     visible: progress > 0
     opacity: (isFade || isZoom || isBlur) ? progress : 1
     scale: isZoom ? 1.08 - 0.08 * progress : isBlur ? 1.05 - 0.05 * progress : 1
     transformOrigin: Item.Center
 
-    layer.enabled: isBlur && progress < 1
+    layer.enabled: isBlur && progress > 0 && progress < 1
     layer.effect: MultiEffect {
         blurEnabled: true
         blurMax: 48
         blur: 1 - root.progress
     }
 
-    function show() {
+    function show(): void {
         switch (transition) {
         case WallpaperTransition.Fade:
             anim.duration = 700;
@@ -69,23 +69,25 @@ Item {
         anim.restart();
     }
 
-    function finish() {
+    function finish(): void {
         anim.stop();
         progress = 1;
     }
 
-    function hide() {
+    function hide(): void {
         anim.stop();
         progress = 0;
     }
 
     Image {
         id: img
+
         x: root.isCurtain ? -root.x : 0
         width: root.targetSize.width
         height: root.targetSize.height
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
+        cache: false
         sourceSize: root.targetSize
 
         onStatusChanged: {
@@ -96,6 +98,7 @@ Item {
 
     NumberAnimation {
         id: anim
+
         target: root
         property: "progress"
         from: 0

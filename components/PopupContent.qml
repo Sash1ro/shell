@@ -1,11 +1,12 @@
 pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
-
 import qs.services
 
 FocusScope {
     id: root
+
     required property bool isCurrent
     required property ShellScreen targetScreen
     property real padding: 0

@@ -2,19 +2,20 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import qs.enums
 
 Singleton {
     id: root
 
     property bool open: false
-    property string current: ""
+    property int current: PopupId.None
     property Item anchor: null
     property string screenName: ""
     property var payload: null
 
     signal shown
 
-    function show(id: string, item: Item, screen: ShellScreen, data): void {
+    function show(id: int, item: Item, screen: ShellScreen, data): void {
         current = id;
         anchor = item;
         payload = data ?? null;
@@ -23,36 +24,20 @@ Singleton {
         shown();
     }
 
-    function showOrigin(id: string, screen: ShellScreen): void {
-        current = id;
-        anchor = null;
-        payload = null;
-        screenName = screen?.name ?? "";
-        open = true;
-        shown();
-    }
-
     function close(): void {
         open = false;
-        current = "";
+        current = PopupId.None;
     }
 
-    function toggle(id: string, item: Item, screen: ShellScreen, data): void {
+    function toggle(id: int, item: Item, screen: ShellScreen, data): void {
         if (open && current === id && anchor === item && screenName === (screen?.name ?? ""))
             close();
         else
             show(id, item, screen, data);
     }
 
-    function isOpen(id: string): bool {
+    function isOpen(id: int): bool {
         return (open && current === id);
-    }
-
-    function toggleOrigin(id: string, screen: ShellScreen): void {
-        if (open && current === id && screenName === (screen?.name ?? ""))
-            close();
-        else
-            showOrigin(id, screen);
     }
 
     function requestClose(): void {

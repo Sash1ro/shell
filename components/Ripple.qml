@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Effects
-
 import qs.services
 
 Item {
@@ -34,6 +34,7 @@ Item {
 
     Item {
         id: rippleLayer
+
         anchors.fill: parent
         visible: root.isCircle
         layer.enabled: !root.isCircle
@@ -56,6 +57,7 @@ Item {
 
             ParallelAnimation {
                 id: rippleIn
+
                 NumberAnimation {
                     target: circle
                     property: "width"
@@ -74,6 +76,7 @@ Item {
 
             SequentialAnimation {
                 id: rippleOut
+
                 NumberAnimation {
                     target: circle
                     property: "width"
@@ -94,6 +97,7 @@ Item {
 
     Rectangle {
         id: maskShape
+
         anchors.fill: parent
         radius: root.radius
         visible: false

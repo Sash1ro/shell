@@ -1,4 +1,5 @@
 pragma Singleton
+
 import QtQuick
 import Quickshell
 
@@ -23,14 +24,12 @@ Singleton {
 
     function toString(e: int): string {
         switch (e) {
-        // Mode
-        case Mode.Light:
+        case Matugen.Light:
             return "light";
-        case Mode.Dark:
+        case Matugen.Dark:
             return "dark";
-        case Mode.Smart:
+        case Matugen.Smart:
             return "smart";
-
         }
 
         return "";
@@ -38,23 +37,23 @@ Singleton {
 
     function typeToString(type: int): string {
         switch (type) {
-        case Mode.TonalSpot:
+        case Matugen.TonalSpot:
             return "scheme-tonal-spot";
-        case Mode.Content:
+        case Matugen.Content:
             return "scheme-content";
-        case Mode.Expressive:
+        case Matugen.Expressive:
             return "scheme-expressive";
-        case Mode.Fidelity:
+        case Matugen.Fidelity:
             return "scheme-fidelity";
-        case Mode.FruitSalad:
+        case Matugen.FruitSalad:
             return "scheme-fruit-salad";
-        case Mode.MonoChrome:
+        case Matugen.MonoChrome:
             return "scheme-monochrome";
-        case Mode.Neutral:
+        case Matugen.Neutral:
             return "scheme-neutral";
-        case Mode.Rainbow:
+        case Matugen.Rainbow:
             return "scheme-rainbow";
-        case Mode.Vibrant:
+        case Matugen.Vibrant:
             return "scheme-vibrant";
         }
 

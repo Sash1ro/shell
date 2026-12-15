@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.enums
 import qs.services
 
 Singleton {
@@ -45,7 +46,7 @@ Singleton {
             const activeName = HyprlandService.getActiveScreenName();
             const screen = Quickshell.screens.find(s => s.name === activeName) ?? Quickshell.screens[0];
             if (screen)
-                ShellPopupService.toggle("wallpaper-switcher", screen);
+                PanelService.toggle(PopupId.WallSwitcher, screen);
         }
 
         target: "wallpaper"
@@ -56,7 +57,15 @@ Singleton {
             const activeName = HyprlandService.getActiveScreenName();
             const screen = Quickshell.screens.find(s => s.name === activeName) ?? Quickshell.screens[0];
             if (screen)
-                ShellPopupService.toggle("quick-launch", screen);
+                PanelService.toggle(PopupId.QuickLaunch, screen);
+        }
+
+        function clip(): void {
+            const activeName = HyprlandService.getActiveScreenName();
+            const screen = Quickshell.screens.find(s => s.name === activeName) ?? Quickshell.screens[0];
+            if (screen) {
+                PanelService.toggle(PopupId.QuickLaunch, screen, LauncherType.Clip);
+            }
         }
 
         target: "launcher"

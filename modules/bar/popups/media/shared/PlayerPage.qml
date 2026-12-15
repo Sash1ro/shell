@@ -3,10 +3,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Services.Mpris
+import qs.components
 import qs.config
 import qs.services
-import qs.components
+import Quickshell.Services.Mpris
 
 Item {
     id: page
@@ -35,8 +35,9 @@ Item {
 
     readonly property real displayPosition: songSlider.pressed ? songSlider.value * songDuration : currentPos
     readonly property bool isCurrentPage: currentIndex === index
+    readonly property bool playing: !(modelData.playbackState === MprisPlaybackState.Stopped)
     readonly property bool shouldBeLoaded: page.visible && popupCurrent && PopupService.open
-    readonly property bool shouldBeShown: modelData.playbackState === MprisPlaybackState.Playing && !songSlider.pressed && shouldBeLoaded
+    readonly property bool shouldBeShown: playing && !songSlider.pressed && shouldBeLoaded
 
     function seekTo(pos: real): void {
         currentPos = pos;
@@ -54,8 +55,6 @@ Item {
     }
 
     Connections {
-        target: page.modelData
-        enabled: page.shouldBeShown
         function onPositionChanged() {
             if (!songSlider.pressed)
                 page.currentPos = page.modelData.position;
@@ -63,10 +62,14 @@ Item {
         function onTrackTitleChanged() {
             page.currentPos = 0;
         }
+
+        target: page.modelData
+        enabled: page.shouldBeShown
     }
 
     ColumnLayout {
         id: baseLayout
+
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
@@ -74,6 +77,7 @@ Item {
 
         Item {
             id: topSlot
+
             visible: !page.compact
             Layout.fillWidth: true
             Layout.preferredHeight: width
@@ -92,7 +96,7 @@ Item {
                     Layout.preferredWidth: height
                     Layout.fillHeight: true
                     rounded: true
-                    fallbackIcon: "equalizer"
+                    fallbackIcon: page.playing ? "equalizer" : "sentiment_stressed"
                     radius: Utils.s(Tokens.radius.small) //qmllint disable missing-property
                     imgSource: page.songArt
                 }
@@ -103,12 +107,12 @@ Item {
 
                     SText {
                         Layout.maximumWidth: Math.ceil(baseLayout.width * 0.7)
-                        text: page.songTitle
+                        text: page.playing ? page.songTitle : qsTr("Noting is playing")
                     }
                     SText {
                         alt: true
                         Layout.maximumWidth: Math.ceil(baseLayout.width * 0.7)
-                        text: page.songArtist
+                        text: page.playing ? page.songArtist : qsTr("Choose a song !!")
                     }
                 }
             }
@@ -127,6 +131,7 @@ Item {
 
             SSlider {
                 id: songSlider
+
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: baseLayout.width
                 enabled: page.modelData.canSeek && page.songDuration > 0
@@ -173,6 +178,7 @@ Item {
 
                 Row {
                     id: leftSlot
+
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
                 }
@@ -212,6 +218,7 @@ Item {
 
                 Row {
                     id: rightRow
+
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
 

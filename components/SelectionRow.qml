@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
+import qs.animations
 import qs.components
 import qs.config
-import qs.animations
 import qs.services
 
 Item {
@@ -36,6 +36,7 @@ Item {
 
     RowLayout {
         id: contentRow
+
         anchors.fill: parent
         anchors.leftMargin: root.pad + root.inset
         anchors.rightMargin: root.pad
@@ -46,6 +47,7 @@ Item {
 
     SMArea {
         id: area
+
         anchors.fill: parent
         onLeftClicked: {
             root.view.currentIndex = root.index;

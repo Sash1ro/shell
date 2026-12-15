@@ -2,9 +2,16 @@ import QtQuick
 
 SequentialAnimation {
     id: flipAnim
-    loops: Animation.Infinite
+
     required property var target
+
+    loops: Animation.Infinite
     running: false
+
+    onRunningChanged: {
+        if (!running && target)
+            target.rotation = 0;
+    }
 
     RotationAnimator {
         target: flipAnim.target
@@ -18,10 +25,15 @@ SequentialAnimation {
         duration: 350
     }
 
-    ScriptAction {
-        script: flipAnim.target.rotation = 0
+    RotationAnimator {
+        target: flipAnim.target
+        from: 180
+        to: 360
+        duration: 650
+        easing.type: Easing.InOutCubic
     }
 
-    onRunningChanged: if (!running)
-        flipAnim.target.rotation = 0
+    PauseAnimation {
+        duration: 350
+    }
 }

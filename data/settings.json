@@ -17,8 +17,8 @@
         "scale": 1
     },
     "theme": {
-        "customColor": "#3c60d7",
-        "mode": 2,
+        "customColor": "#7c3aed",
+        "mode": 1,
         "rounding": 17,
         "schemeType": 0,
         "sourceColorIndex": 0,
@@ -32,7 +32,7 @@
         "useWallColor": true,
         "wallpaper": {
             "folder": "/home/sash1ro/.config/hyprlab/wallpapers",
-            "path": "/home/sash1ro/.config/hyprlab/wallpapers/car.png",
+            "path": "/home/sash1ro/.config/hyprlab/wallpapers/desertnight.png",
             "tinted": false,
             "transition": 5
         }

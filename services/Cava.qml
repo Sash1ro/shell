@@ -10,12 +10,34 @@ Singleton {
 
     property int barCount: 20
     property var values: new Array(20).fill(0)
+    property var activeOwners: []
     property bool _shouldRun: false
 
     signal frame
 
+    function setActive(owner: string, active: bool): void {
+        const wasActive = root.activeOwners.includes(owner);
+        if (wasActive === active)
+            return;
+
+        const owners = root.activeOwners.filter(value => value !== owner);
+        if (active)
+            owners.push(owner);
+        root.activeOwners = owners;
+
+        root._shouldRun = owners.length > 0;
+        if (root._shouldRun) {
+            cavaProc.running = true;
+        } else {
+            _restartTimer.stop();
+            cavaProc.running = false;
+            root.values.fill(0);
+            root.frame();
+        }
+    }
+
     function setBars(val: int): void {
-        if (val !== root.barCount)
+        if (val > 0 && val !== root.barCount)
             root.barCount = val;
     }
 
@@ -33,6 +55,7 @@ Singleton {
     function _restart(): void {
         _restartTimer.stop();
         root.values = new Array(root.barCount).fill(0);
+        root.frame();
         cavaProc.running = false;
         if (root._shouldRun)
             _restartTimer.start();
@@ -41,7 +64,7 @@ Singleton {
     onBarCountChanged: _restart()
 
     Connections {
-        function onUpdated() {
+        function onUpdated(): void {
             root._restart();
         }
 
@@ -62,7 +85,9 @@ Singleton {
 
         onRunningChanged: if (!running && root._shouldRun)
             _restartTimer.start()
-        command: ["sh", "-c", "cat > /tmp/quickshell-cava.conf <<'EOF'\n" + "[general]\n" + "framerate=30\n" + "bars=" + root.barCount + "\n" + "autosens=1\n" + "sleep_timer=1\n" + "\n" + "[input]\n" + "method=pipewire\n" + "source=auto\n" + "\n" + "[output]\n" + "method=raw\n" + "channels=mono\n" + "raw_target=/dev/stdout\n" + "data_format=ascii\n" + "ascii_max_range=100\n" + "bar_delimiter=32\n" + "frame_delimiter=10\n" + "\n" + "[smoothing]\n" + "noise_reduction=50\n" + "monstercat=0\n" + "waves=0\n" + "EOF\n" + "cava -p /tmp/quickshell-cava.conf"]
+
+        command: ["sh", "-c", "printf '[general]\\nframerate=30\\nbars=%d\\nautosens=1\\nsleep_timer=1\\n" + "[input]\\nmethod=pipewire\\nsource=auto\\n" + "[output]\\nmethod=raw\\nchannels=mono\\nraw_target=/dev/stdout\\n" + "data_format=ascii\\nascii_max_range=100\\nbar_delimiter=32\\nframe_delimiter=10\\n" + "[smoothing]\\nnoise_reduction=50\\nmonstercat=0\\nwaves=0\\n' " + root.barCount + " | exec cava -p /dev/stdin"]
+
         stdout: SplitParser {
             onRead: data => {
                 const trimmed = data.trim();
@@ -72,9 +97,8 @@ Singleton {
                 if (parts.length < root.barCount)
                     return;
                 const v = root.values;
-                for (let i = 0; i < root.barCount; i++)
+                for (let i = 0; i < root.barCount; ++i)
                     v[i] = +parts[i] || 0;
-                root.valuesChanged();
                 root.frame();
             }
         }

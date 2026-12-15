@@ -3,52 +3,24 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Widgets
 import Quickshell.Hyprland
-
-import qs.services
+import Quickshell.Widgets
+import qs.animations
 import qs.components
 import qs.config
-import qs.animations
+import qs.services
 
 BarWidget {
     id: root
-
-    implicitHeight: Math.ceil(wRow.implicitHeight)
-    implicitWidth: Math.ceil(wRow.implicitWidth)
 
     readonly property HyprlandToplevel activeToplevel: HyprlandService.activeWindowForMonitor(targetScreen)
 
     property var firstSeen: ({})
     property int tick: 0
-
-    readonly property var keyAliases: ({
-            "steamwebhelper": "steam"
-        })
-
-    function resolvedKey(t): string {
-        const appId = t.wayland ? String(t.wayland.appId ?? "") : "";
-        if (appId === "")
-            return "";
-        const entry = Apps.getTopLevelEntry(t);
-        const id = entry?.id ? String(entry.id) : appId;
-        const key = id.toLowerCase();
-        return root.keyAliases[key] ?? key;
-    }
-
-    function isJunk(t): bool {
-        const ipc = t.lastIpcObject;
-        if (!ipc)
-            return false;
-        if (ipc.mapped === false || ipc.hidden === true)
-            return true;
-        if (ipc.size && (ipc.size[0] < 50 || ipc.size[1] < 50))
-            return true;
-        return false;
-    }
+    property var shownKeys: []
 
     readonly property var live: {
-        root.tick;
+        root.tick; //qmllint disable confusing-expression-statement
 
         const now = Date.now();
         const map = Object.create(null);
@@ -90,31 +62,29 @@ BarWidget {
         };
     }
 
-    Timer {
-        interval: 250
-        repeat: true
-        running: root.live.pending
-        onTriggered: root.tick++
+    readonly property var keyAliases: ({
+            "steamwebhelper": "steam"
+        })
+
+    function resolvedKey(t): string {
+        const appId = t.wayland ? String(t.wayland.appId ?? "") : "";
+        if (appId === "")
+            return "";
+        const entry = Apps.getTopLevelEntry(t);
+        const id = entry?.id ? String(entry.id) : appId;
+        const key = id.toLowerCase();
+        return root.keyAliases[key] ?? key;
     }
 
-    property var shownKeys: []
-    onLiveChanged: settle.restart()
-    Component.onCompleted: shownKeys = live.keys
-
-    Timer {
-        id: settle
-        interval: 150
-        onTriggered: {
-            const next = root.live.keys;
-            const cur = root.shownKeys;
-            if (next.length !== cur.length || next.some((k, i) => k !== cur[i]))
-                root.shownKeys = next;
-        }
-    }
-
-    ScriptModel {
-        id: appModel
-        values: root.shownKeys
+    function isJunk(t): bool {
+        const ipc = t.lastIpcObject;
+        if (!ipc)
+            return false;
+        if (ipc.mapped === false || ipc.hidden === true)
+            return true;
+        if (ipc.size && (ipc.size[0] < 50 || ipc.size[1] < 50))
+            return true;
+        return false;
     }
 
     function focusWindow(t) {
@@ -134,8 +104,39 @@ BarWidget {
         focusWindow(windows[i < 0 ? 0 : (i + dir + n) % n]);
     }
 
+    implicitHeight: Math.ceil(wRow.implicitHeight)
+    implicitWidth: Math.ceil(wRow.implicitWidth)
+    onLiveChanged: settle.restart()
+    Component.onCompleted: shownKeys = live.keys
+
+    Timer {
+        interval: 250
+        repeat: true
+        running: root.live.pending
+        onTriggered: root.tick++
+    }
+
+    Timer {
+        id: settle
+
+        interval: 150
+        onTriggered: {
+            const next = root.live.keys;
+            const cur = root.shownKeys;
+            if (next.length !== cur.length || next.some((k, i) => k !== cur[i]))
+                root.shownKeys = next;
+        }
+    }
+
+    ScriptModel {
+        id: appModel
+
+        values: root.shownKeys
+    }
+
     RowLayout {
         id: wRow
+
         spacing: 10
 
         Repeater {
@@ -166,6 +167,7 @@ BarWidget {
 
                 IconImage {
                     id: appIcon
+
                     x: Math.round((pill.width - width) / 2)
                     y: Math.round((pill.height - height) / 2)
                     source: pill.icon
@@ -176,7 +178,7 @@ BarWidget {
                     opacity: status === Image.Ready ? 1 : 0
 
                     Behavior on scale {
-                        Anim {}
+                        Pop {}
                     }
                 }
 
@@ -191,6 +193,7 @@ BarWidget {
 
                         delegate: Rectangle {
                             id: dot
+
                             required property int index
                             readonly property bool focused: pill.activeIndex === index
 
@@ -201,10 +204,10 @@ BarWidget {
                             opacity: focused ? 1 : 0.5
 
                             Behavior on implicitWidth {
-                                Anim {}
+                                Settle {}
                             }
                             Behavior on opacity {
-                                Anim {}
+                                Settle {}
                             }
                         }
                     }

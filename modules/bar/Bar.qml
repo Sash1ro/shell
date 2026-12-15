@@ -13,12 +13,15 @@ import "./widgets"
 
 Variants {
     model: Quickshell.screens
+
     Scope {
         id: scope
+
         required property ShellScreen modelData
 
         ShellSurface {
             id: barWindow
+
             name: `bar-${screen.name}`
             screen: scope.modelData
 
@@ -66,7 +69,7 @@ Variants {
             readonly property bool flush: Cache.bar.autohide || hidden || HyprlandService.fullscreenOnScreen(barWindow.screen) || Cache.bar.margins === 0
 
             readonly property bool hidden: {
-                if (hover.hovered || (PopupService.open && !hidden))
+                if (hover.hovered || (PopupService.open && PopupService.screenName === barWindow.screen.name))
                     return false;
 
                 if (Cache.bar.autohide)
@@ -77,6 +80,7 @@ Variants {
 
             Component {
                 id: leftRow
+
                 Row {
                     spacing: barWindow.defSpacing
 
@@ -99,8 +103,10 @@ Variants {
 
             Component {
                 id: centerRow
+
                 Row {
                     spacing: barWindow.defSpacing
+
                     Clock {
                         bar: barWindow
                         targetScreen: barWindow.screen //qmllint disable missing-type
@@ -110,8 +116,10 @@ Variants {
 
             Component {
                 id: rightRow
+
                 Row {
                     spacing: Utils.s(Tokens.spacing.verySmall) //qmllint disable missing-property
+
                     Tray {
                         bar: barWindow
                         targetScreen: barWindow.screen //qmllint disable missing-type
@@ -133,6 +141,7 @@ Variants {
 
             Component {
                 id: leftColumn
+
                 Column {
                     spacing: Utils.s(18)
                 }
@@ -140,16 +149,19 @@ Variants {
 
             Component {
                 id: centerColumn
+
                 Column {}
             }
 
             Component {
                 id: rightColumn
+
                 Column {}
             }
 
             Item {
                 id: content
+
                 width: barWindow.vertical ? barWindow.barHeight : parent.width
                 height: barWindow.vertical ? parent.height : barWindow.barHeight
 
@@ -185,6 +197,7 @@ Variants {
 
                 Rectangle {
                     id: bg
+
                     anchors.fill: parent
                     color: Colors.getBg()
                     radius: barWindow.flush ? 0 : Cache.bar.cornerRadius

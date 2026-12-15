@@ -1,25 +1,31 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.services
 import qs.components
-
+import qs.services
 import "./shared"
 
 MediaBase {
     id: root
 
+    function syncCava(): void {
+        Cava.setActive("lyrics-popup", root.isCurrent && PopupService.open);
+    }
+
     pageWidth: Utils.s(450)
+    Component.onCompleted: syncCava()
+    onIsCurrentChanged: syncCava()
 
     pageDelegate: PlayerPage {
         id: page
+
+        readonly property bool wantsLyrics: popupCurrent && isCurrentPage
+        readonly property string trackKey: songTitle + "|" + songArtist
+
         popupCurrent: root.isCurrent
         currentIndex: root.currentIndex
         pageWidth: root.pageWidth
         showThumbnail: true
-
-        readonly property bool wantsLyrics: popupCurrent && isCurrentPage
-        readonly property string trackKey: songTitle + "|" + songArtist
 
         onWantsLyricsChanged: if (wantsLyrics)
             lyricsTimer.restart()
@@ -28,7 +34,6 @@ MediaBase {
         Component.onCompleted: {
             if (wantsLyrics)
                 lyricsTimer.restart();
-            Cava.start();
         }
 
         topContent: [
@@ -41,6 +46,7 @@ MediaBase {
             },
             Timer {
                 id: lyricsTimer
+
                 interval: 300
                 onTriggered: if (page.wantsLyrics)
                     Lyrics.fetch(page.songTitle, page.songArtist, page.songDuration)
@@ -51,5 +57,13 @@ MediaBase {
             width: 30
             position: "center"
         }
+    }
+
+    Connections {
+        function onOpenChanged(): void {
+            root.syncCava();
+        }
+
+        target: PopupService
     }
 }
